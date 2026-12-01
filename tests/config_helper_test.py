@@ -1701,11 +1701,12 @@ class ConfigHelperTests(unittest.TestCase):
 
         env = self.env.copy()
         env["PATH"] = f"{stub_dir}:{env['PATH']}"
+        env["HYPRLAND_INSTANCE_SIGNATURE"] = "test-sig"
 
-        def run_border(*args):
+        def run_border(*args, custom_env=None):
             return subprocess.run(
                 [sys.executable, SCRIPT_PATH, "border-color", *args],
-                env=env,
+                env=custom_env or env,
                 capture_output=True,
                 text=True,
                 check=False,
@@ -1736,6 +1737,17 @@ class ConfigHelperTests(unittest.TestCase):
         self.assertEqual(res_theme.returncode, 0, res_theme.stderr)
         self.assertNotIn("active_border_color", self.read_json(cfg_path))
         self.assertIn("reload", self.read_text(hypr_log).splitlines())
+
+        # Offline / unset HYPRLAND_INSTANCE_SIGNATURE falls back to --instance 0
+        env_offline = env.copy()
+        env_offline.pop("HYPRLAND_INSTANCE_SIGNATURE", None)
+        with open(hypr_log, "w", encoding="utf-8") as handle:
+            handle.write("")
+        self.assertEqual(run_border("#22C55E", custom_env=env_offline).returncode, 0)
+        self.assertEqual(run_border("theme", custom_env=env_offline).returncode, 0)
+        offline_calls = self.read_text(hypr_log).splitlines()
+        self.assertTrue(any(c.startswith("--instance 0 eval ") and 'active_border = "rgb(22c55e)"' in c for c in offline_calls))
+        self.assertIn("--instance 0 reload", offline_calls)
 
         for bad in ("red", "#123", "#gggggg"):
             self.assertNotEqual(run_border(bad).returncode, 0)
