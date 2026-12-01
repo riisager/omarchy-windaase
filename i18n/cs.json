@@ -95,5 +95,19 @@
   "display.revert": "Vrátit",
   "display.applyError": "Nepodařilo se použít nastavení displeje.",
   "settings.floatingOnly": "Pouze plovoucí okna",
-  "settings.snapResize": "Snap Resize"
+  "settings.snapResize": "Snap Resize",
+  "settings.borderColor": "Barva okraje okna",
+  "settings.borderColorTheme": "Motiv",
+  "settings.borderColorOff": "Vypnuto",
+  "settings.sectionPower": "Napájení",
+  "settings.idleDim": "Ztlumit obrazovku při nečinnosti",
+  "settings.idleDimOff": "Vypnuto",
+  "settings.minValue": "%1 min",
+  "settings.idleDimHint": "Před spuštěním spořiče obrazovky ztlumí jas displeje pro úsporu baterie.",
+  "settings.navWindows": "Okna a přichytávání",
+  "settings.navAppearance": "Vzhled",
+  "settings.navSystem": "Napájení a systém",
+  "settings.groupWindowMode": "Režim oken",
+  "settings.groupSnap": "Snap a rozvržení",
+  "settings.groupBehavior": "Zaměření a zkratky"
 }

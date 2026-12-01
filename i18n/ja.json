@@ -95,5 +95,19 @@
   "display.revert": "元に戻す",
   "display.applyError": "ディスプレイ設定を適用できませんでした。",
   "settings.floatingOnly": "フローティングウィンドウのみ",
-  "settings.snapResize": "Snap Resize"
+  "settings.snapResize": "Snap Resize",
+  "settings.borderColor": "ウィンドウ枠の色",
+  "settings.borderColorTheme": "テーマ",
+  "settings.borderColorOff": "オフ",
+  "settings.sectionPower": "電源",
+  "settings.idleDim": "アイドル時に画面を暗くする",
+  "settings.idleDimOff": "オフ",
+  "settings.minValue": "%1 分",
+  "settings.idleDimHint": "バッテリー節約のため、スクリーンセーバー前に画面を暗くします。",
+  "settings.navWindows": "ウィンドウとスナップ",
+  "settings.navAppearance": "外観",
+  "settings.navSystem": "電源とシステム",
+  "settings.groupWindowMode": "ウィンドウモード",
+  "settings.groupSnap": "スナップとレイアウト",
+  "settings.groupBehavior": "フォーカスとショートカット"
 }

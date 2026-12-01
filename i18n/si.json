@@ -95,5 +95,19 @@
   "display.revert": "ආපසු හරවන්න",
   "display.applyError": "තිර සැකසුම් යෙදීමට නොහැකි විය.",
   "settings.floatingOnly": "පාවෙන කවුළු පමණි",
-  "settings.snapResize": "Snap Resize"
+  "settings.snapResize": "Snap Resize",
+  "settings.borderColor": "කවුළු මායිම් වර්ණය",
+  "settings.borderColorTheme": "තේමාව",
+  "settings.borderColorOff": "අක්‍රිය",
+  "settings.sectionPower": "බලය",
+  "settings.idleDim": "අක්‍රිය විට තිරය අඳුරු කරන්න",
+  "settings.idleDimOff": "අක්‍රියයි",
+  "settings.minValue": "%1 මි",
+  "settings.idleDimHint": "බැටරිය ඉතිරි කිරීමට තිර සුරැකුමට පෙර ලැප්ටොප් තිරයේ දීප්තිය අඩු කරයි.",
+  "settings.navWindows": "කවුළු සහ Snap",
+  "settings.navAppearance": "පෙනුම",
+  "settings.navSystem": "බලය සහ පද්ධතිය",
+  "settings.groupWindowMode": "කවුළු ප්‍රකාරය",
+  "settings.groupSnap": "Snap සහ පිරිසැලසුම්",
+  "settings.groupBehavior": "නාභිගත කිරීම සහ කෙටිමං"
 }

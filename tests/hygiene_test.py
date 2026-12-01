@@ -411,7 +411,7 @@ class HygieneTests(unittest.TestCase):
             self.assertIn(escaped_lua, lua_src, f"show_desktop.lua missing tag pattern for {prefix}")
 
     def test_production_files_stay_modular(self):
-        max_lines = 1100
+        max_lines = 1000
         for root, dirs, files in os.walk(REPO_ROOT, followlinks=False):
             dirs[:] = [d for d in dirs if d not in (".git", "__pycache__", "tests")]
             for name in files:

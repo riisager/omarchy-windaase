@@ -95,5 +95,19 @@
   "display.revert": "Kembalikan",
   "display.applyError": "Tidak dapat menerapkan pengaturan layar.",
   "settings.floatingOnly": "Hanya jendela mengambang",
-  "settings.snapResize": "Snap Resize"
+  "settings.snapResize": "Snap Resize",
+  "settings.borderColor": "Warna batas jendela",
+  "settings.borderColorTheme": "Tema",
+  "settings.borderColorOff": "Mati",
+  "settings.sectionPower": "Daya",
+  "settings.idleDim": "Redupkan layar saat diam",
+  "settings.idleDimOff": "Mati",
+  "settings.minValue": "%1 mnt",
+  "settings.idleDimHint": "Meredupkan layar laptop sebelum screensaver untuk menghemat baterai.",
+  "settings.navWindows": "Jendela & Snap",
+  "settings.navAppearance": "Tampilan",
+  "settings.navSystem": "Daya & Sistem",
+  "settings.groupWindowMode": "Mode jendela",
+  "settings.groupSnap": "Snap & Tata Letak",
+  "settings.groupBehavior": "Fokus & Pintasan"
 }

@@ -95,5 +95,19 @@
   "display.revert": "Vrati",
   "display.applyError": "Nije moguće primijeniti postavke zaslona.",
   "settings.floatingOnly": "Samo plutajući prozori",
-  "settings.snapResize": "Snap Resize"
+  "settings.snapResize": "Snap Resize",
+  "settings.borderColor": "Boja obruba prozora",
+  "settings.borderColorTheme": "Tema",
+  "settings.borderColorOff": "Isključeno",
+  "settings.sectionPower": "Napajanje",
+  "settings.idleDim": "Zatamni zaslon pri neaktivnosti",
+  "settings.idleDimOff": "Isklj.",
+  "settings.minValue": "%1 min",
+  "settings.idleDimHint": "Smanjuje svjetlinu zaslona prije čuvara zaslona radi uštede baterije.",
+  "settings.navWindows": "Prozori i Snap",
+  "settings.navAppearance": "Izgled",
+  "settings.navSystem": "Napajanje i sustav",
+  "settings.groupWindowMode": "Način prozora",
+  "settings.groupSnap": "Snap i rasporedi",
+  "settings.groupBehavior": "Fokus i prečaci"
 }

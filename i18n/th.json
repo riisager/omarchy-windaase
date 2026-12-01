@@ -95,5 +95,19 @@
   "display.revert": "ย้อนกลับ",
   "display.applyError": "ไม่สามารถใช้การตั้งค่าจอภาพได้",
   "settings.floatingOnly": "หน้าต่างแบบลอยเท่านั้น",
-  "settings.snapResize": "Snap Resize"
+  "settings.snapResize": "Snap Resize",
+  "settings.borderColor": "สีขอบหน้าต่าง",
+  "settings.borderColorTheme": "ธีม",
+  "settings.borderColorOff": "ปิด",
+  "settings.sectionPower": "พลังงาน",
+  "settings.idleDim": "หรี่แสงหน้าจอเมื่อไม่ได้ใช้งาน",
+  "settings.idleDimOff": "ปิด",
+  "settings.minValue": "%1 น.",
+  "settings.idleDimHint": "หรี่แสงหน้าจอแล็ปท็อปก่อนเปิดโปรแกรมรักษาหน้าจอเพื่อประหยัดแบตเตอรี่",
+  "settings.navWindows": "หน้าต่างและ Snap",
+  "settings.navAppearance": "รูปลักษณ์",
+  "settings.navSystem": "พลังงานและระบบ",
+  "settings.groupWindowMode": "โหมดหน้าต่าง",
+  "settings.groupSnap": "Snap และเลย์เอาต์",
+  "settings.groupBehavior": "โฟกัสและทางลัด"
 }

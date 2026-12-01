@@ -28,9 +28,25 @@ local DEFAULTS = {
   hover_scroll = true,
   shortcuts = true,
   alt_tab = true,
+  active_border_color = "",
   gap_out = 8,
   gap_in = 8,
 }
+
+function M.resolve_border_color_value(raw)
+  if type(raw) ~= "string" then
+    return nil
+  end
+  local trimmed = raw:match("^%s*(.-)%s*$"):lower()
+  if trimmed == "none" or trimmed == "off" or trimmed == "transparent" then
+    return "rgba(00000000)"
+  end
+  local hex = trimmed:match("^#([0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f])$")
+  if hex then
+    return "rgb(" .. hex .. ")"
+  end
+  return nil
+end
 
 local function load_user_config()
   local home = os.getenv("HOME") or ""
@@ -116,6 +132,16 @@ function M.setup(user_opts)
   floating_only.setup(opts)
   focus.setup(opts.hover_scroll ~= false)
   monitors.setup(opts)
+
+  if runtime.is_live_compositor() then
+    local border_col = M.resolve_border_color_value(opts.active_border_color)
+    if border_col then
+      hl.config({
+        general = { col = { active_border = border_col } },
+        group = { col = { border_active = border_col } },
+      })
+    end
+  end
 
   if opts.shortcuts then
     o.rebind("ALT + F4", "Close window", hl.dsp.window.close())

@@ -95,5 +95,19 @@
   "display.revert": "Afturkalla",
   "display.applyError": "Ekki tókst að virkja skjástillingar.",
   "settings.floatingOnly": "Aðeins fljótandi gluggar",
-  "settings.snapResize": "Snap Resize"
+  "settings.snapResize": "Snap Resize",
+  "settings.borderColor": "Rammalitur glugga",
+  "settings.borderColorTheme": "Þema",
+  "settings.borderColorOff": "Af",
+  "settings.sectionPower": "Orka",
+  "settings.idleDim": "Deyfa skjá í aðgerðaleysi",
+  "settings.idleDimOff": "Slökkt",
+  "settings.minValue": "%1 mín",
+  "settings.idleDimHint": "Dregur úr birtu skjásins á undan skjáhvílu til að spara rafhlöðu.",
+  "settings.navWindows": "Gluggar og Snap",
+  "settings.navAppearance": "Útlit",
+  "settings.navSystem": "Orka og kerfi",
+  "settings.groupWindowMode": "Gluggahamur",
+  "settings.groupSnap": "Snap og útlit",
+  "settings.groupBehavior": "Fókus og flýtilyklar"
 }

@@ -95,5 +95,19 @@
   "display.revert": "Herstellen",
   "display.applyError": "Kan beeldscherminstellingen niet toepassen.",
   "settings.floatingOnly": "Alleen zwevende vensters",
-  "settings.snapResize": "Snap Resize"
+  "settings.snapResize": "Snap Resize",
+  "settings.borderColor": "Vensterrandkleur",
+  "settings.borderColorTheme": "Thema",
+  "settings.borderColorOff": "Uit",
+  "settings.sectionPower": "Energie",
+  "settings.idleDim": "Scherm dimmen bij inactiviteit",
+  "settings.idleDimOff": "Uit",
+  "settings.minValue": "%1 min",
+  "settings.idleDimHint": "Dimt het laptopscherm vóór de schermbeveiliging om batterij te besparen.",
+  "settings.navWindows": "Vensters & Snap",
+  "settings.navAppearance": "Uiterlijk",
+  "settings.navSystem": "Energie & Systeem",
+  "settings.groupWindowMode": "Venstermodus",
+  "settings.groupSnap": "Snap & Indelingen",
+  "settings.groupBehavior": "Focus & Sneltoetsen"
 }

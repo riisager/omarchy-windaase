@@ -95,5 +95,19 @@
   "display.revert": "還原",
   "display.applyError": "無法套用顯示設定。",
   "settings.floatingOnly": "僅限浮動視窗",
-  "settings.snapResize": "Snap Resize"
+  "settings.snapResize": "Snap Resize",
+  "settings.borderColor": "視窗邊框顏色",
+  "settings.borderColorTheme": "主題",
+  "settings.borderColorOff": "關閉",
+  "settings.sectionPower": "電源",
+  "settings.idleDim": "閒置時調暗螢幕",
+  "settings.idleDimOff": "關閉",
+  "settings.minValue": "%1 分鐘",
+  "settings.idleDimHint": "在螢幕保護程式前調暗筆電螢幕以節省電力。",
+  "settings.navWindows": "視窗與貼齊",
+  "settings.navAppearance": "外觀",
+  "settings.navSystem": "電源與系統",
+  "settings.groupWindowMode": "視窗模式",
+  "settings.groupSnap": "貼齊與版面",
+  "settings.groupBehavior": "焦點與快捷鍵"
 }

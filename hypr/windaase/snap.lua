@@ -3,6 +3,7 @@
 
 local geometry = require("hypr.windaase.geometry")
 local runtime = require("hypr.windaase.runtime")
+local show_desktop = require("hypr.windaase.show_desktop")
 
 local M = {}
 
@@ -13,7 +14,10 @@ local last_normal_geom = {}
 local open_guard = {}
 local open_seq = 0
 local title_seq = {}
+local activate_seq = {}
 local contain_guard = {}
+local user_allow_overflow = {}
+local unminimizing = {}
 
 local options = {
   aero_snap = true,
@@ -74,6 +78,13 @@ function M.clear_restore_state(addr)
     snap_restore_geom[addr] = nil
     open_guard[addr] = nil
     contain_guard[addr] = nil
+    user_allow_overflow[addr] = nil
+  end
+end
+
+function M.mark_user_overflow(addr, allowed)
+  if addr then
+    user_allow_overflow[addr] = allowed and true or nil
   end
 end
 
@@ -107,6 +118,8 @@ function M.apply_snap(window, zone, target_mon)
   local addr = window.address
   open_guard[addr] = nil
   contain_guard[addr] = nil
+  user_allow_overflow[addr] = nil
+  activate_seq[addr] = nil
   if zone ~= "restore" then
     window = ensure_window_on_monitor(window, m)
   end
@@ -218,6 +231,8 @@ function M.apply_snap_zone(window, m, z, orig_geom, skip_after_snap)
   local addr = window.address
   open_guard[addr] = nil
   contain_guard[addr] = nil
+  user_allow_overflow[addr] = nil
+  activate_seq[addr] = nil
   if orig_geom and not snap_restore_geom[addr] then
     snap_restore_geom[addr] = orig_geom
   elseif not snap_restore_geom[addr] and (window.fullscreen or 0) == 0 then
@@ -291,11 +306,14 @@ function M.apply_edge_snap_for_drag(w, start, c)
   local outer = geometry.window_outer_rect(w, border, titlebar)
   local clamped = geometry.clamp_free_drop_rect(outer, area)
   if clamped then
+    user_allow_overflow[w.address] = nil
     if on_before_snap then
       on_before_snap(6)
     end
     w = ensure_window_on_monitor(w, m)
     geometry.place_window_in_outer_rect(w, clamped.x, clamped.y, clamped.w, clamped.h)
+  elseif outer and geometry.rect_overflows_area(outer, area, 4) then
+    user_allow_overflow[w.address] = true
   end
 end
 
@@ -533,7 +551,7 @@ function M.rescue_window(window, monitors_opt, rescue_opts)
   return place_relocated_window(window, dst_mon, dst_area, src_area, dst_rect, border, titlebar, false)
 end
 
-function M.contain_window(window, prev_sample_opt)
+function M.contain_window(window)
   if not geometry.is_manageable_floating_window(window) or not window.address then
     return false
   end
@@ -557,21 +575,14 @@ function M.contain_window(window, prev_sample_opt)
     return false
   end
 
-  if prev_sample_opt then
-    local prev_outer = geometry.window_outer_rect(
-      { at = { x = prev_sample_opt.x, y = prev_sample_opt.y }, size = { x = prev_sample_opt.w, y = prev_sample_opt.h } },
-      border,
-      titlebar
-    )
-    if prev_outer
-      and geometry.rect_overflows_area(prev_outer, dst_area, 4)
-      and not geometry.rect_needs_rescue(outer, dst_area, true)
+  local addr = window.address
+  if user_allow_overflow[addr] then
+    if not geometry.rect_needs_rescue(outer, dst_area, true)
       and outer.y >= (dst_area.max_y or dst_area.y or 0) - 4 then
       return false
     end
   end
 
-  local addr = window.address
   local dst_rect = geometry.contain_rect_in_area(outer, dst_area, snap_current_zone[addr])
   if not dst_rect then
     contain_guard[addr] = nil
@@ -587,6 +598,7 @@ function M.contain_window(window, prev_sample_opt)
 
   local ok = place_relocated_window(window, dst_mon, dst_area, nil, dst_rect, border, titlebar, true)
   if ok then
+    user_allow_overflow[addr] = nil
     local after = hl.get_window("address:" .. addr)
     local post_sig = geom_sig(after)
     local next_count = (guard and guard.target_sig == target_sig) and (guard.count + 1) or 1
@@ -598,6 +610,63 @@ function M.contain_window(window, prev_sample_opt)
     }
   end
   return ok
+end
+
+local function unminimize_activated_window(window, target_mon_opt)
+  local addr = window and window.address
+  local ws = window and window.workspace
+  if not addr or not ws or ws.name ~= "special:minimized" or unminimizing[addr] then
+    return false
+  end
+
+  unminimizing[addr] = true
+  local m = target_mon_opt or hl.get_active_monitor()
+  local target_ws = m and m.active_workspace and tonumber(m.active_workspace.id) or -1
+  if target_ws < 1 then
+    for _, tag in ipairs(window.tags or {}) do
+      local origin = tostring(tag):match("^omarchy%-minimized%-from%-(%d+)$")
+      if origin and tonumber(origin) >= 1 then
+        target_ws = tonumber(origin)
+        break
+      end
+    end
+  end
+  if target_ws < 1 then
+    local aws = hl.get_active_workspace()
+    target_ws = aws and tonumber(aws.id) or -1
+  end
+  if target_ws < 1 then
+    unminimizing[addr] = nil
+    return false
+  end
+
+  show_desktop.restore_windows({ window }, target_ws)
+
+  local min_ws = hl.get_workspace and hl.get_workspace("special:minimized") or nil
+  if min_ws and min_ws.visible and hl.dsp and hl.dsp.workspace and hl.dsp.workspace.toggle_special then
+    pcall(hl.dispatch, hl.dsp.workspace.toggle_special("minimized"))
+  end
+
+  local cur = hl.get_window("address:" .. addr) or window
+  user_allow_overflow[addr] = nil
+  if not M.contain_window(cur) then
+    M.rescue_window(cur)
+  end
+  hl.dispatch(hl.dsp.focus({ window = "address:" .. addr }))
+  hl.dispatch(hl.dsp.window.alter_zorder({ mode = "top", window = "address:" .. addr }))
+
+  for _, delay in ipairs({ 40, 220 }) do
+    runtime.timer(function()
+      if delay == 40 then
+        unminimizing[addr] = nil
+      end
+      local w = hl.get_window("address:" .. addr)
+      if w then
+        M.contain_window(w)
+      end
+    end, { type = "oneshot", timeout = delay })
+  end
+  return true
 end
 
 function M.rescue_offscreen_windows()
@@ -732,7 +801,10 @@ function M.setup(opts, before_snap_cb, after_snap_cb, is_dragging_cb)
         last_normal_geom[window.address] = nil
         open_guard[window.address] = nil
         title_seq[window.address] = nil
+        activate_seq[window.address] = nil
         contain_guard[window.address] = nil
+        user_allow_overflow[window.address] = nil
+        unminimizing[window.address] = nil
       end)
 
       hl.on("window.open", function(window)
@@ -743,16 +815,16 @@ function M.setup(opts, before_snap_cb, after_snap_cb, is_dragging_cb)
         open_seq = open_seq + 1
         local seq = open_seq
         open_guard[addr] = seq
-        for _, delay in ipairs({ 40, 220, 650 }) do
+        for _, delay in ipairs({ 40, 220, 650, 1500 }) do
           runtime.timer(function()
             if open_guard[addr] ~= seq then
               return
             end
             local cur = hl.get_window("address:" .. addr)
             if cur then
-              M.contain_window(cur, nil)
+              M.contain_window(cur)
             end
-            if delay == 650 and open_guard[addr] == seq then
+            if delay == 1500 and open_guard[addr] == seq then
               open_guard[addr] = nil
             end
           end, { type = "oneshot", timeout = delay })
@@ -774,25 +846,50 @@ function M.setup(opts, before_snap_cb, after_snap_cb, is_dragging_cb)
           if not cur then
             return
           end
-          if open_guard[addr] ~= nil then
-            M.contain_window(cur, nil)
-          else
+          if not M.contain_window(cur) then
             M.rescue_window(cur)
           end
         end, { type = "oneshot", timeout = 120 })
       end)
 
       hl.on("window.active", function(window)
+        if window and window.workspace and window.workspace.name == "special:minimized" then
+          unminimize_activated_window(window)
+          return
+        end
         if not window or not window.floating then
           return
         end
-        if (window.fullscreen or 0) ~= 2 and M.rescue_window(window, nil, { only_unreachable = true }) then
+        if (window.fullscreen or 0) ~= 2 and (M.contain_window(window) or M.rescue_window(window, nil, { only_unreachable = true })) then
           window = (window.address and hl.get_window("address:" .. window.address)) or window
+        end
+        if window.address and (window.fullscreen or 0) ~= 2 then
+          local addr = window.address
+          local seq = (activate_seq[addr] or 0) + 1
+          activate_seq[addr] = seq
+          runtime.timer(function()
+            if activate_seq[addr] ~= seq then
+              return
+            end
+            local cur = hl.get_window("address:" .. addr)
+            if cur then
+              M.contain_window(cur)
+            end
+          end, { type = "oneshot", timeout = 120 })
         end
         if not options.auto_raise or window.pinned or (window.fullscreen or 0) ~= 0 then
           return
         end
         hl.dispatch(hl.dsp.window.alter_zorder({ mode = "top", window = window }))
+      end)
+
+      hl.on("workspace.special_active", function(ws, mon)
+        if ws and ws.name == "special:minimized" then
+          local act = hl.get_active_window()
+          if act and act.workspace and act.workspace.name == "special:minimized" then
+            unminimize_activated_window(act, mon)
+          end
+        end
       end)
 
       hl.on("window.fullscreen", function(window)
@@ -827,7 +924,7 @@ function M.setup(opts, before_snap_cb, after_snap_cb, is_dragging_cb)
             local outer = geometry.window_outer_rect(cur, border, titlebar)
             if dst_mon and dst_area and outer and geometry.rect_overflows_area(outer, dst_area, 4) then
               if not geometry.find_containing_monitor(outer, mons, dst_mon.name) then
-                M.contain_window(cur, nil)
+                M.contain_window(cur)
               end
             end
           end

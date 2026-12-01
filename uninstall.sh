@@ -91,6 +91,7 @@ USAGE
       omarchy-shell -q shell reloadConfig >/dev/null 2>&1 || true
     fi
     python3 "${CONFIG_HELPER}" nautilus-menu off >/dev/null 2>&1 || true
+    python3 "${CONFIG_HELPER}" idle-dim restore >/dev/null 2>&1 || true
   else
     NAUTILUS_EXT="${HOME}/.local/share/nautilus-python/extensions/windaase_context_menu.py"
     if [[ -f "${NAUTILUS_EXT}" && ! -L "${NAUTILUS_EXT}" ]] && grep -qF "# Managed by Omarchy-windåse (riisager.windaase)" "${NAUTILUS_EXT}"; then
@@ -110,13 +111,15 @@ USAGE
     rm -f \
       "${XDG_RUNTIME_DIR}/omarchy-windaase-snap.json" \
       "${XDG_RUNTIME_DIR}/omarchy-windaase-alttab.json" \
-      "${XDG_RUNTIME_DIR}/omarchy-windaase-monitor-preview.json"
+      "${XDG_RUNTIME_DIR}/omarchy-windaase-monitor-preview.json" \
+      "${XDG_RUNTIME_DIR}/omarchy-windaase-dim.json"
   fi
   CACHE_DIR="${XDG_CACHE_HOME:-${HOME}/.cache}"
   rm -f \
     "${CACHE_DIR}/omarchy-windaase-snap.json" \
     "${CACHE_DIR}/omarchy-windaase-alttab.json" \
-    "${CACHE_DIR}/omarchy-windaase-monitor-preview.json"
+    "${CACHE_DIR}/omarchy-windaase-monitor-preview.json" \
+    "${CACHE_DIR}/omarchy-windaase-dim.json"
 
   # Step 5: Reload shell plugin catalog and Hyprland config.
   if command -v omarchy-shell >/dev/null 2>&1; then

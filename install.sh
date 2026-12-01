@@ -9,10 +9,12 @@ HYPRLAND_LUA="${HYPR_DIR}/hyprland.lua"
 
 MODE="default"
 BAR_HEIGHT=""
+KEEP_DOCK=0
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --shell-only) MODE="shell-only" ;;
     --full) MODE="full" ;;
+    --keep-dock) KEEP_DOCK=1 ;;
     --bar-height)
       [[ $# -ge 2 ]] || { echo "Missing value for --bar-height" >&2; exit 1; }
       BAR_HEIGHT="$2"
@@ -23,11 +25,12 @@ while [[ $# -gt 0 ]]; do
       ;;
     -h|--help)
       cat <<USAGE
-Usage: ./install.sh [--shell-only | --full] [--bar-height <px>]
+Usage: ./install.sh [--shell-only | --full] [--bar-height <px>] [--keep-dock]
 
-  (default)          Install the Omarchy-windåse shell plugin + Hyprland Lua module.
-  --shell-only       Install only the Omarchy shell plugin (taskbar + Snap Layouts UI).
-  --full             Default install PLUS bottom bar, disable omarchy.dock, and floating layout default.
+  (default)          Install the Omarchy-windåse shell plugin + Hyprland Lua module and disable built-in omarchy.dock.
+  --shell-only       Install only the Omarchy shell plugin (taskbar + Snap Layouts UI) and disable omarchy.dock.
+  --full             Default install PLUS bottom bar and floating layout default.
+  --keep-dock        Keep the built-in omarchy.dock enabled alongside Omarchy-windåse.
   --bar-height <px>  Set [bar] size-horizontal in ~/.config/omarchy/shell.toml (24-64 px).
 USAGE
       exit 0
@@ -101,6 +104,7 @@ else
      "${SCRIPT_DIR}/AppMenuCard.qml" \
      "${SCRIPT_DIR}/ProfileAvatar.qml" \
      "${SCRIPT_DIR}/SettingsCard.qml" \
+     "${SCRIPT_DIR}/SettingsPages.qml" \
      "${SCRIPT_DIR}/SnapAssistCard.qml" \
      "${SCRIPT_DIR}/AltTabSwitcher.qml" \
      "${SCRIPT_DIR}/DisplaySettingsModal.qml" \
@@ -110,6 +114,7 @@ else
      "${SCRIPT_DIR}/AltTabOverlayWindow.qml" \
      "${SCRIPT_DIR}/MonitorIdentifyOverlay.qml" \
      "${SCRIPT_DIR}/BrowserProfileTracker.qml" \
+     "${SCRIPT_DIR}/IdleDimController.qml" \
      "${SCRIPT_DIR}/Service.qml" \
      "${SCRIPT_DIR}/AppGrid.qml" \
      "${SCRIPT_DIR}/windaase-config.py" \
@@ -175,17 +180,7 @@ if [[ "$MODE" != "shell-only" ]]; then
   fi
 fi
 
-if [[ "$MODE" == "full" ]]; then
-  echo "==> Applying full Windows desktop defaults (bottom bar, floating mode, disable omarchy.dock)"
-  STATE_DIR="${XDG_STATE_HOME:-${HOME}/.local/state}/omarchy"
-  LAYOUTS_DIR="${STATE_DIR}/workspace-layouts"
-  LAYOUTS_BACKUP=""
-  if [[ -d "${LAYOUTS_DIR}" ]] && compgen -G "${LAYOUTS_DIR}/*.lua" >/dev/null; then
-    LAYOUTS_BACKUP="${STATE_DIR}/workspace-layouts.bak-$(date +%Y%m%d-%H%M%S)-$$"
-    cp -a "${LAYOUTS_DIR}" "${LAYOUTS_BACKUP}"
-    echo "==> Backed up ${LAYOUTS_DIR} to ${LAYOUTS_BACKUP}"
-  fi
-
+if [[ "$MODE" == "full" || "$KEEP_DOCK" -eq 0 ]]; then
   SHELL_JSON="${HOME}/.config/omarchy/shell.json"
   if [[ -f "${SHELL_JSON}" ]]; then
     NEED_SHELL_JSON_BAK=1
@@ -202,30 +197,24 @@ if [[ "$MODE" == "full" ]]; then
       echo "==> Backed up ${SHELL_JSON} to ${SHELL_JSON_BAK}"
     fi
   fi
+fi
+
+if [[ "$MODE" == "full" ]]; then
+  echo "==> Applying full Windows desktop defaults (bottom bar and floating mode default)"
+  STATE_DIR="${XDG_STATE_HOME:-${HOME}/.local/state}/omarchy"
+  LAYOUTS_DIR="${STATE_DIR}/workspace-layouts"
+  LAYOUTS_BACKUP=""
+  if [[ -d "${LAYOUTS_DIR}" ]] && compgen -G "${LAYOUTS_DIR}/*.lua" >/dev/null; then
+    LAYOUTS_BACKUP="${STATE_DIR}/workspace-layouts.bak-$(date +%Y%m%d-%H%M%S)-$$"
+    cp -a "${LAYOUTS_DIR}" "${LAYOUTS_BACKUP}"
+    echo "==> Backed up ${LAYOUTS_DIR} to ${LAYOUTS_BACKUP}"
+  fi
 
   omarchy-hyprland-workspace-layout-default floating || true
 
-  if [[ -n "${LAYOUTS_BACKUP}" ]]; then
-    RESTORED_OVERRIDES=0
-    for saved_override in "${LAYOUTS_BACKUP}"/[0-9]*.lua; do
-      [[ -f "${saved_override}" ]] || continue
-      base="$(basename "${saved_override}")"
-      if [[ ! -f "${LAYOUTS_DIR}/${base}" ]]; then
-        cp -a "${saved_override}" "${LAYOUTS_DIR}/${base}"
-        RESTORED_OVERRIDES=$((RESTORED_OVERRIDES + 1))
-      fi
-    done
-    if (( RESTORED_OVERRIDES > 0 )); then
-      echo "==> Preserved ${RESTORED_OVERRIDES} existing workspace layout override(s)"
-      if command -v omarchy-shell >/dev/null 2>&1; then
-        omarchy-shell -q omarchy.workspaces refresh || true
-      fi
-    fi
-  fi
-
-  omarchy plugin disable omarchy.dock || true
   omarchy bar position bottom || true
   python3 "${PLUGIN_DEST}/windaase-config.py" hypr-set floating_only true --no-reload || true
+  python3 "${PLUGIN_DEST}/windaase-config.py" enforce-floating-workspace --no-toast >/dev/null || true
 fi
 
 if [[ -n "$BAR_HEIGHT" ]]; then
@@ -256,8 +245,26 @@ if command -v omarchy-shell >/dev/null 2>&1; then
   fi
 fi
 
+if [[ "${KEEP_DOCK}" -eq 0 ]]; then
+  if command -v omarchy >/dev/null 2>&1 && omarchy plugin disable omarchy.dock >/dev/null 2>&1; then
+    echo "==> Disabled built-in omarchy.dock (pass --keep-dock to keep it)"
+  else
+    DOCK_STATUS="$(python3 "${PLUGIN_DEST}/windaase-config.py" disable-stock-dock 2>/dev/null || true)"
+    if [[ "${DOCK_STATUS}" == "updated" ]]; then
+      echo "==> Disabled built-in omarchy.dock in ~/.config/omarchy/shell.json (pass --keep-dock to keep it)"
+      if command -v omarchy-shell >/dev/null 2>&1; then
+        omarchy-shell -q shell reloadConfig >/dev/null 2>&1 || true
+      fi
+    fi
+  fi
+fi
+
 if [[ "$MODE" != "shell-only" ]] && command -v hyprctl >/dev/null 2>&1; then
   hyprctl reload >/dev/null || true
+fi
+
+if [[ "$MODE" == "full" ]] && command -v omarchy-shell >/dev/null 2>&1; then
+  omarchy-shell -q omarchy.workspaces refresh >/dev/null 2>&1 || true
 fi
 
 echo "==> Omarchy-windåse installed (${MODE})."

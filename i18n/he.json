@@ -95,5 +95,19 @@
   "display.revert": "שחזר",
   "display.applyError": "לא ניתן להחיל את הגדרות התצוגה.",
   "settings.floatingOnly": "חלונות צפים בלבד",
-  "settings.snapResize": "Snap Resize"
+  "settings.snapResize": "Snap Resize",
+  "settings.borderColor": "צבע מסגרת החלון",
+  "settings.borderColorTheme": "ערכת נושא",
+  "settings.borderColorOff": "כבוי",
+  "settings.sectionPower": "צריכת חשמל",
+  "settings.idleDim": "עמעום המסך בחוסר פעילות",
+  "settings.idleDimOff": "כבוי",
+  "settings.minValue": "%1 דק׳",
+  "settings.idleDimHint": "מעמעם את מסך המחשב הנייד לפני שומר המסך לחיסכון בסוללה.",
+  "settings.navWindows": "חלונות והצמדה",
+  "settings.navAppearance": "מראה",
+  "settings.navSystem": "צריכת חשמל ומערכת",
+  "settings.groupWindowMode": "מצב חלון",
+  "settings.groupSnap": "הצמדה ופריסות",
+  "settings.groupBehavior": "מיקוד וקיצורים"
 }

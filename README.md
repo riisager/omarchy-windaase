@@ -83,11 +83,12 @@ Drag any floating window to the top edge of any monitor - or press **`Super + Z`
 - Automatically saves per-dock hardware profiles to `~/.config/omarchy/windaase-monitors.json` and syncs `~/.config/hypr/monitors.lua` + off-screen window rescue on hotplug (`monitors.lua`).
 
 ### Native Graphical Settings UI & Opt-In Nautilus Menu
-Right-click the **3×3 Apps button**, right-click any taskbar icon → *Windåse settings*, or run `omarchy-shell riisager.windaase settings` to open `SettingsCard.qml`:
+Right-click the **3×3 Apps button**, right-click any taskbar icon → *Windåse settings*, or run `omarchy-shell riisager.windaase settings` to open the centered 4-tab Windows 11-style modal (`SettingsCard.qml` + `SettingsPages.qml`):
 
 - **Taskbar:** Bar height presets (`26` / `34` / `40` / `46 px`) + `26–56 px` slider, icon size (`Auto` or manual px), position (`Bottom` / `Top`), **Show windows** filter (`All` / `Workspace` / `Display`), two-line clock toggle, Apps button toggle.
-- **Files (Nautilus):** Opt-in Windows-style right-click actions (*Open in Terminal* / *Open with Code*, `nautilus/windaase_context_menu.py`) on folders and folder backgrounds.
-- **Windows (Hyprland):** Live companion status detection (with one-click copy of `~/.config/omarchy/plugins/riisager.windaase/install.sh` when running shell-only from Marketplace) and toggles for *Only floating windows* (`floating_only`, which keeps all workspaces floating and maps `Super + L` to lock screen), *Snap Layouts*, *Snap Assist*, *Snap Resize*, *Aero Snap*, *Windows Alt+Tab*, *Hover-scroll*, *Soft-maximize*, *Auto-raise*, *Windows shortcuts*, and *Ultrawide 25/50/25 layout*, persisted atomically to `~/.config/omarchy/windaase.json`.
+- **Windows & Snap:** Live companion status detection (with one-click copy of `~/.config/omarchy/plugins/riisager.windaase/install.sh` when running shell-only from Marketplace) plus grouped toggles for **Window mode** (*Floating windows only* / `Super + L` lock), **Snap & Layouts** (*Snap Layouts*, *Snap Assist*, *Snap Resize*, *Aero Snap*, *Ultrawide 25/50/25*), and **Focus & Shortcuts** (*Windows Alt+Tab*, *Hover-scroll*, *Soft-maximize*, *Auto-raise*, *Windows shortcuts*).
+- **Appearance:** Active window border color picker (**Theme**, **Off**, preset swatches, or custom hex `#RRGGBB`).
+- **Power & System:** Launch **Display setup...**, configure **Dim screen when idle** (`0–30 min`, `idle_dim_minutes`) using Wayland's `IdleMonitor` (`respectInhibitors`, Stay Awake aware) to dim laptop backlights before screensaver, and toggle opt-in **Files (Nautilus)** Windows right-click actions (`nautilus/windaase_context_menu.py`).
 
 ![Omarchy-windåse graphical settings popup](docs/screenshots/settings.png)
 
@@ -118,7 +119,7 @@ cd omarchy-windaase
 ```
 
 > Want standard bar height (`26 px`) instead? Drop `--bar-height 40`.  
-> Prefer to keep your existing bar position, dock, and tiling defaults? Run `./install.sh` without `--full`.
+> Prefer to keep your existing bar position and tiling defaults? Run `./install.sh` without `--full` (still disables `omarchy.dock` by default so you don't get two docks; pass `--keep-dock` if you want both).
 
 ### Option B - Shell Plugin Only (Omarchy Marketplace or CLI)
 
@@ -140,12 +141,13 @@ Or from a local clone:
 
 | Flag | Effect |
 | --- | --- |
-| `(default)` | Installs `riisager.windaase` shell plugin + `hypr.windaase` Lua module and loads it in `~/.config/hypr/hyprland.lua`. |
-| `--full` | Default install + sets workspace layout to `floating`, disables `omarchy.dock`, moves bar to `bottom`. |
-| `--shell-only` | Installs only the Quickshell plugin (skips Hyprland Lua files and bindings). |
+| `(default)` | Installs `riisager.windaase` shell plugin + `hypr.windaase` Lua module, loads it in `~/.config/hypr/hyprland.lua`, and disables built-in `omarchy.dock`. |
+| `--full` | Default install + sets workspace layout to `floating` and moves bar to `bottom`. |
+| `--shell-only` | Installs only the Quickshell plugin (skips Hyprland Lua files and bindings) and disables `omarchy.dock`. |
+| `--keep-dock` | Keep the built-in `omarchy.dock` enabled alongside Omarchy-windåse. |
 | `--bar-height <px>` | Sets `[bar] size-horizontal` (`24–64 px`) atomically in `~/.config/omarchy/shell.toml`. |
 
-`install.sh` stages and runs `omarchy plugin validate` before swapping directories, and automatically creates timestamped `.bak-*` backups before modifying `hyprland.lua` or `shell.toml`. Passing `--full` also backs up `~/.config/omarchy/shell.json` and `~/.local/state/omarchy/workspace-layouts`, and preserves any pre-existing per-workspace layout overrides for empty workspaces.
+`install.sh` stages and runs `omarchy plugin validate` before swapping directories, and automatically creates timestamped `.bak-*` backups before modifying `hyprland.lua`, `shell.json`, or `shell.toml`. Passing `--full` also backs up `~/.local/state/omarchy/workspace-layouts` and preserves any pre-existing per-workspace layout overrides for empty workspaces.
 
 ---
 
@@ -254,6 +256,7 @@ require("hypr.windaase").setup({
   hover_scroll = true,      -- Enforce input.follow_mouse = 2
   shortcuts = true,         -- Alt+F4, Super+D, Super+P, Super+E, Super+Alt+Space, Super+Home, Super+Alt+P
   alt_tab = true,           -- Windows-style MRU Alt+Tab switcher with live thumbnails
+  active_border_color = "", -- "", "none", or "#rrggbb" active window border override
   gap_out = 8,              -- Outer gap around snapped work area (px)
   gap_in = 8,               -- Inner gap between snapped zones (px)
 })
@@ -276,7 +279,9 @@ omarchy-windaase/
 ├── AppMenuCard.qml             # Context menu (browser profiles, actions & split toggle)
 ├── BrowserProfileTracker.qml   # Background browser profile resolver (Linux & Wayland PIDs)
 ├── ProfileAvatar.qml           # Shared circular browser profile avatar with initial fallback
-├── SettingsCard.qml            # Native Settings popup (bar height, Nautilus & Hyprland toggles)
+├── SettingsCard.qml            # Centered Windows 11-style settings modal & sidebar rail
+├── SettingsPages.qml           # Grouped settings pages (Taskbar, Windows, Appearance, Power)
+├── IdleDimController.qml       # Wayland IdleMonitor & Stay Awake listener for laptop dimming
 ├── DisplaySettingsModal.qml    # Visual multi-monitor settings controller & 15s revert safety
 ├── MonitorCanvas.qml           # Interactive 2D monitor canvas with magnetic edge snapping
 ├── MonitorInspector.qml        # Selected monitor properties (enable, scale, rotation, mode)
@@ -297,7 +302,8 @@ omarchy-windaase/
 ├── windaase-config.py          # Thin CLI entry point delegating to configlib/*
 ├── configlib/
 │   ├── common.py               # File locks, atomic writes, Hypr option registry & shell helpers
-│   ├── shell_cfg.py            # shell.toml / shell.json / windaase.json writers & CLI subcommands
+│   ├── shell_cfg.py            # shell.toml / shell.json / border color / workspace layout writers
+│   ├── idle_dim.py             # Laptop backlight detection, dim/restore state & idle-dim CLI
 │   ├── monitors.py             # Monitor matchKeys, dock profiles, clamshell & monitors.lua sync
 │   ├── browsers.py             # Multi-browser profile & window PID inspection
 │   ├── lua_strip.py            # Safe AST/token stripper for hyprland.lua on uninstall
@@ -329,7 +335,7 @@ omarchy-windaase/
 │   ├── config_helper_test.py   # Atomic config, uninstall, Nautilus & multi-monitor profile tests
 │   └── hygiene_test.py         # QML/JS/Lua/Python contract parity, packaging & modularity tests
 ├── docs/screenshots/           # README screenshots
-├── install.sh                  # Validated staging-swap installer (--shell-only / --full / --bar-height)
+├── install.sh                  # Validated staging-swap installer (--shell-only / --full / --keep-dock / --bar-height)
 ├── uninstall.sh                # Clean removal + optional --restore-stock
 └── LICENSE                     # MIT
 ```

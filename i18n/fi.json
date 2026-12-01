@@ -95,5 +95,19 @@
   "display.revert": "Kumoa",
   "display.applyError": "Näyttöasetuksia ei voitu ottaa käyttöön.",
   "settings.floatingOnly": "Vain kelluvat ikkunat",
-  "settings.snapResize": "Snap Resize"
+  "settings.snapResize": "Snap Resize",
+  "settings.borderColor": "Ikkunan reunan väri",
+  "settings.borderColorTheme": "Teema",
+  "settings.borderColorOff": "Pois",
+  "settings.sectionPower": "Virta",
+  "settings.idleDim": "Himmennä näyttö joutilaana",
+  "settings.idleDimOff": "Pois",
+  "settings.minValue": "%1 min",
+  "settings.idleDimHint": "Himentää kannettavan näytön ennen näytönsäästäjää virran säästämiseksi.",
+  "settings.navWindows": "Ikkunat ja Snap",
+  "settings.navAppearance": "Ulkoasu",
+  "settings.navSystem": "Virta ja järjestelmä",
+  "settings.groupWindowMode": "Ikkunatila",
+  "settings.groupSnap": "Snap ja asettelut",
+  "settings.groupBehavior": "Kohdistus ja pikanäppäimet"
 }

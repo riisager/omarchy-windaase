@@ -1,15 +1,19 @@
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
+import Quickshell.Wayland
 import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
-import "TaskbarModel.js" as TaskbarModel
 
-// Native Omarchy settings popup for taskbar sizing/layout and Hyprland toggles.
-PopupCard {
+// Centered Windows 11-style Windåse settings modal chrome and sidebar navigation.
+Item {
   id: root
 
   required property var strings
+  property QtObject bar: null
+  property bool open: false
+
   property int barSize: 26
   property int iconSize: 16
   property real configuredIconSize: 0
@@ -17,12 +21,22 @@ PopupCard {
   property bool showAppsButton: true
   property bool twoLineClock: false
   property var hyprSettings: ({})
+  property string activeBorderColor: ""
+  property int idleDimMinutes: 0
   property bool companionInstalled: true
   property string companionInstallCmd: ""
   property bool nautilusMenuInstalled: false
 
+  property string activeTab: "taskbar"
   property bool copyDone: false
   property bool nautilusRestartNeeded: false
+
+  readonly property var navItems: [
+    { id: "taskbar", glyph: "\u229e", labelKey: "settings.sectionTaskbar" },
+    { id: "windows", glyph: "\u2752", labelKey: "settings.navWindows" },
+    { id: "appearance", glyph: "\u25d1", labelKey: "settings.navAppearance" },
+    { id: "system", glyph: "\u2699", labelKey: "settings.navSystem" }
+  ]
 
   signal barHeightRequested(int px)
   signal iconSizeRequested(int px)
@@ -33,463 +47,341 @@ PopupCard {
   signal nautilusMenuToggled(bool enabled)
   signal restartFilesRequested()
   signal hyprOptionToggled(string key, bool enabled)
+  signal activeBorderColorRequested(string colorValue)
+  signal idleDimMinutesRequested(int minutes)
   signal copyInstallCommandRequested()
   signal displaySetupRequested()
+  signal closeRequested()
 
-  onOpenChanged: if (!open) {
-    copyResetTimer.stop()
-    copyDone = false
-    nautilusRestartNeeded = false
+  function close() {
+    root.closeRequested()
+  }
+
+  function stepTab(delta) {
+    var idx = 0
+    for (var i = 0; i < root.navItems.length; i++) {
+      if (root.navItems[i].id === root.activeTab) {
+        idx = i
+        break
+      }
+    }
+    var nextIdx = (idx + delta + root.navItems.length) % root.navItems.length
+    root.activeTab = root.navItems[nextIdx].id
+  }
+
+  function focusKeyCatcher() {
+    if (root.open && !pages.textInputFocused && keyCatcher) {
+      keyCatcher.forceActiveFocus()
+    }
+  }
+
+  onActiveTabChanged: {
+    contentFlick.contentY = 0
+    focusKeyCatcher()
+  }
+  onOpenChanged: {
+    if (open) {
+      pages.syncBorderHexField()
+      contentFlick.contentY = 0
+      Qt.callLater(focusKeyCatcher)
+    } else {
+      copyResetTimer.stop()
+      copyDone = false
+      nautilusRestartNeeded = false
+    }
   }
   Component.onDestruction: copyResetTimer.stop()
 
-  readonly property int maxIconPx: Math.max(16, root.barSize - 6)
-  readonly property bool isAutoIcon: Number(root.configuredIconSize) <= 0
-  readonly property int activeIconValue: isAutoIcon ? root.iconSize : Math.round(Number(root.configuredIconSize))
+  Timer {
+    id: copyResetTimer
+    interval: 1600
+    onTriggered: root.copyDone = false
+  }
 
-  padding: Style.spacing.popupPadding
-  contentWidth: root.fittedContentWidth(Style.space(320))
-  contentHeight: root.fittedContentHeight(Math.min(Style.space(560), settingsColumn.implicitHeight))
+  OverlayWindow {
+    id: overlay
+    shown: root.open
+    WlrLayershell.namespace: "omarchy-windaase-settings"
+    shownKeyboardFocus: (root.open && overlay.contentRevealed) ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
-  Flickable {
-    anchors.fill: parent
-    contentWidth: width
-    contentHeight: settingsColumn.implicitHeight
-    clip: true
-    boundsBehavior: Flickable.StopAtBounds
+    onContentReadyChanged: if (contentReady) Qt.callLater(root.focusKeyCatcher)
+    onContentRevealedChanged: if (contentRevealed) Qt.callLater(root.focusKeyCatcher)
 
-    Timer {
-      id: copyResetTimer
-      interval: 1600
-      onTriggered: root.copyDone = false
+    Rectangle {
+      anchors.fill: parent
+      color: Commons.Color.menu.scrim
+      opacity: root.open ? 1 : 0
+
+      Behavior on opacity {
+        NumberAnimation { duration: Style.duration(150); easing.type: Easing.OutCubic }
+      }
     }
 
-    Column {
-      id: settingsColumn
-      width: parent.width
-      spacing: Style.spacing.sm
+    MouseArea {
+      anchors.fill: parent
+      acceptedButtons: Qt.LeftButton | Qt.RightButton
+      onClicked: root.close()
+    }
 
-      Text {
-        width: parent.width
-        textFormat: Text.PlainText
-        text: root.strings.t("settings.title")
-        color: Commons.Color.popups.text
-        font.family: Style.font.family
-        font.pixelSize: Style.font.subtitle
-        font.bold: true
-        elide: Text.ElideRight
+    BorderSurface {
+      id: card
+
+      width: Math.min(Math.max(Style.space(460), overlay.width - Style.space(48)), Style.space(720))
+      height: Math.min(Math.max(Style.space(360), overlay.height - Style.space(64)), Style.space(560))
+      anchors.centerIn: parent
+      radius: Math.max(Style.space(10), Style.cornerRadius)
+      color: Commons.Color.menu.background
+      borderSpec: Border.surfaceSpec("menu", "border", Commons.Color.menu.border, Math.max(1, Style.normalBorderWidth))
+      padding: Style.spacing.panelPadding
+
+      MouseArea {
+        anchors.fill: parent
+        acceptedButtons: Qt.LeftButton | Qt.RightButton
+        onClicked: {}
       }
 
-      PanelSeparator {
-        foreground: Commons.Color.popups.text
-      }
+      Item {
+        id: keyCatcher
+        anchors.fill: parent
+        focus: true
 
-      PanelSectionHeader {
-        width: parent.width
-        text: root.strings.t("settings.sectionTaskbar")
-        foreground: Commons.Color.popups.text
-      }
-
-      // Bar height presets + fine slider
-      RowLayout {
-        width: parent.width
-        spacing: Style.spacing.sm
-
-        Text {
-          Layout.fillWidth: true
-          textFormat: Text.PlainText
-          text: root.strings.t("settings.barHeight")
-          color: Commons.Color.popups.text
-          font.family: Style.font.family
-          font.pixelSize: Style.font.body
-          elide: Text.ElideRight
-        }
-
-        Text {
-          textFormat: Text.PlainText
-          text: TaskbarModel.formatTemplate(
-            root.strings.t("settings.pxValue"),
-            Commons.I18n.formatNumber(Math.round(barHeightSlider.liveValue))
-          )
-          color: Commons.Color.popups.text
-          opacity: 0.75
-          font.family: Style.font.family
-          font.pixelSize: Style.font.caption
-        }
-      }
-
-      ButtonGroup {
-        width: parent.width
-        focusable: false
-        foreground: Commons.Color.popups.text
-        background: Commons.Color.popups.background
-        accent: Commons.Color.accent
-        fontSize: Style.font.caption
-        options: [
-          { value: "26", label: Commons.I18n.formatNumber(26) },
-          { value: "34", label: Commons.I18n.formatNumber(34) },
-          { value: "40", label: Commons.I18n.formatNumber(40) },
-          { value: "46", label: Commons.I18n.formatNumber(46) }
-        ]
-        value: String(Math.round(root.barSize))
-        onChanged: function(val) {
-          var px = parseInt(val, 10)
-          if (isFinite(px)) root.barHeightRequested(px)
-        }
-      }
-
-      PanelSlider {
-        id: barHeightSlider
-        width: parent.width
-        bar: root.bar
-        minimum: 26
-        maximum: 56
-        step: 2
-        integer: true
-        value: Math.max(26, Math.min(56, Math.round(root.barSize)))
-        trackColor: Style.selectedFillFor(Commons.Color.popups.text, Commons.Color.accent)
-        fillColor: Commons.Color.accent
-        knobColor: Commons.Color.popups.text
-        tickColor: Commons.Color.popups.background
-        onReleased: function(v) { root.barHeightRequested(Math.round(v)) }
-      }
-
-      // Icon size slider + Auto reset pill
-      RowLayout {
-        width: parent.width
-        spacing: Style.spacing.sm
-
-        Text {
-          Layout.fillWidth: true
-          textFormat: Text.PlainText
-          text: root.strings.t("settings.iconSize")
-          color: Commons.Color.popups.text
-          font.family: Style.font.family
-          font.pixelSize: Style.font.body
-          elide: Text.ElideRight
-        }
-
-        Text {
-          textFormat: Text.PlainText
-          text: (root.isAutoIcon && !iconSizeSlider.dragging)
-            ? TaskbarModel.formatTemplate(
-                root.strings.t("settings.autoValue"),
-                Commons.I18n.formatNumber(root.iconSize)
-              )
-            : TaskbarModel.formatTemplate(
-                root.strings.t("settings.pxValue"),
-                Commons.I18n.formatNumber(Math.round(iconSizeSlider.liveValue))
-              )
-          color: Commons.Color.popups.text
-          opacity: 0.75
-          font.family: Style.font.family
-          font.pixelSize: Style.font.caption
-        }
-
-        Button {
-          text: root.strings.t("settings.auto")
-          selected: root.isAutoIcon
-          bordered: true
-          focusable: false
-          foreground: Commons.Color.popups.text
-          background: Commons.Color.popups.background
-          accent: Commons.Color.accent
-          fontSize: Style.font.caption
-          horizontalPadding: Style.spacing.sm
-          verticalPadding: Style.space(2)
-          onClicked: root.iconSizeRequested(0)
-        }
-      }
-
-      PanelSlider {
-        id: iconSizeSlider
-        width: parent.width
-        bar: root.bar
-        minimum: 14
-        maximum: root.maxIconPx
-        step: 2
-        integer: true
-        value: Math.max(14, Math.min(root.maxIconPx, root.activeIconValue))
-        trackColor: Style.selectedFillFor(Commons.Color.popups.text, Commons.Color.accent)
-        fillColor: Commons.Color.accent
-        knobColor: Commons.Color.popups.text
-        tickColor: Commons.Color.popups.background
-        onReleased: function(v) { root.iconSizeRequested(Math.round(v)) }
-      }
-
-      // Bar position
-      RowLayout {
-        width: parent.width
-        spacing: Style.spacing.sm
-
-        Text {
-          Layout.fillWidth: true
-          textFormat: Text.PlainText
-          text: root.strings.t("settings.barPosition")
-          color: Commons.Color.popups.text
-          font.family: Style.font.family
-          font.pixelSize: Style.font.body
-          elide: Text.ElideRight
-        }
-
-        ButtonGroup {
-          focusable: false
-          foreground: Commons.Color.popups.text
-          background: Commons.Color.popups.background
-          accent: Commons.Color.accent
-          fontSize: Style.font.caption
-          options: [
-            { value: "bottom", label: root.strings.t("settings.posBottom") },
-            { value: "top", label: root.strings.t("settings.posTop") }
-          ]
-          value: root.bar ? String(root.bar.position || "bottom") : "bottom"
-          onChanged: function(val) { root.barPositionRequested(val) }
-        }
-      }
-
-      // Taskbar window scope filter
-      Text {
-        width: parent.width
-        textFormat: Text.PlainText
-        text: root.strings.t("settings.windowFilter")
-        color: Commons.Color.popups.text
-        font.family: Style.font.family
-        font.pixelSize: Style.font.body
-        elide: Text.ElideRight
-      }
-
-      ButtonGroup {
-        width: parent.width
-        focusable: false
-        foreground: Commons.Color.popups.text
-        background: Commons.Color.popups.background
-        accent: Commons.Color.accent
-        fontSize: Style.font.caption
-        options: [
-          { value: "all", label: root.strings.t("settings.filterAll") },
-          { value: "workspace", label: root.strings.t("settings.filterWorkspace") },
-          { value: "monitor", label: root.strings.t("settings.filterMonitor") }
-        ]
-        value: root.windowFilter
-        onChanged: function(val) { root.windowFilterRequested(val) }
-      }
-
-      SettingToggleRow {
-        label: root.strings.t("settings.twoLineClock")
-        checked: root.twoLineClock
-        onToggled: root.twoLineClockToggled(!root.twoLineClock)
-      }
-
-      SettingToggleRow {
-        label: root.strings.t("settings.showAppsButton")
-        checked: root.showAppsButton
-        onToggled: root.showAppsButtonToggled(!root.showAppsButton)
-      }
-
-      PanelSeparator {
-        foreground: Commons.Color.popups.text
-      }
-
-      PanelSectionHeader {
-        width: parent.width
-        text: root.strings.t("settings.sectionFiles")
-        foreground: Commons.Color.popups.text
-      }
-
-      SettingToggleRow {
-        label: root.strings.t("settings.nautilusContextMenu")
-        checked: root.nautilusMenuInstalled
-        onToggled: root.nautilusMenuToggled(!root.nautilusMenuInstalled)
-      }
-
-      Text {
-        width: parent.width
-        textFormat: Text.PlainText
-        wrapMode: Text.WordWrap
-        text: root.strings.t("settings.nautilusContextMenuHint")
-        color: Commons.Color.popups.text
-        opacity: 0.68
-        font.family: Style.font.family
-        font.pixelSize: Style.font.caption
-      }
-
-      RowLayout {
-        visible: root.nautilusRestartNeeded
-        width: parent.width
-        spacing: Style.spacing.sm
-
-        Text {
-          Layout.fillWidth: true
-          textFormat: Text.PlainText
-          wrapMode: Text.WordWrap
-          text: root.strings.t("settings.restartFilesHint")
-          color: Commons.Color.popups.text
-          opacity: 0.78
-          font.family: Style.font.family
-          font.pixelSize: Style.font.caption
-        }
-
-        Button {
-          text: root.strings.t("settings.restartFiles")
-          bordered: true
-          focusable: false
-          foreground: Commons.Color.popups.text
-          background: Commons.Color.popups.background
-          accent: Commons.Color.accent
-          fontSize: Style.font.caption
-          horizontalPadding: Style.spacing.sm
-          verticalPadding: Style.space(2)
-          onClicked: {
-            root.nautilusRestartNeeded = false
-            root.restartFilesRequested()
+        Keys.priority: Keys.BeforeItem
+        Keys.onPressed: function(event) {
+          if (event.key === Qt.Key_Escape) {
+            if (pages.textInputFocused) {
+              pages.clearTextFocus()
+              keyCatcher.forceActiveFocus()
+            } else {
+              root.close()
+            }
+            event.accepted = true
+          } else if (!pages.textInputFocused && event.key === Qt.Key_Up) {
+            root.stepTab(-1)
+            event.accepted = true
+          } else if (!pages.textInputFocused && event.key === Qt.Key_Down) {
+            root.stepTab(1)
+            event.accepted = true
           }
         }
       }
 
-      PanelSeparator {
-        foreground: Commons.Color.popups.text
-      }
+      ColumnLayout {
+        x: card.contentLeftInset
+        y: card.contentTopInset
+        width: card.width - card.contentLeftInset - card.contentRightInset
+        height: card.height - card.contentTopInset - card.contentBottomInset
+        spacing: Style.spacing.md
 
-      PanelSectionHeader {
-        width: parent.width
-        text: root.strings.t("settings.sectionWindows")
-        foreground: Commons.Color.popups.text
-      }
-
-      Button {
-        width: parent.width
-        text: TaskbarModel.sanitizePlainLabel(root.strings.t("settings.displaySetup"), 48)
-        bordered: true
-        focusable: false
-        foreground: Commons.Color.popups.text
-        background: Commons.Color.popups.background
-        accent: Commons.Color.accent
-        fontSize: Style.font.body
-        horizontalPadding: Style.spacing.sm
-        verticalPadding: Style.space(4)
-        onClicked: root.displaySetupRequested()
-      }
-
-      Rectangle {
-        visible: !root.companionInstalled
-        width: parent.width
-        implicitHeight: visible ? noticeCol.implicitHeight + Style.spacing.sm * 2 : 0
-        height: implicitHeight
-        radius: Math.max(Style.space(6), Style.cornerRadius)
-        color: Util.alpha(Commons.Color.accent, 0.1)
-        border.width: 1
-        border.color: Util.alpha(Commons.Color.accent, 0.4)
-
-        Column {
-          id: noticeCol
-          x: Style.spacing.sm
-          y: Style.spacing.sm
-          width: parent.width - Style.spacing.sm * 2
-          spacing: Style.spacing.xs
+        RowLayout {
+          Layout.fillWidth: true
+          spacing: Style.spacing.sm
 
           Text {
-            width: parent.width
             textFormat: Text.PlainText
-            wrapMode: Text.WordWrap
-            text: root.strings.t("settings.companionMissing")
-            color: Commons.Color.popups.text
+            text: root.strings.t("settings.title")
+            color: Commons.Color.menu.text
             font.family: Style.font.family
-            font.pixelSize: Style.font.caption
+            font.pixelSize: Style.font.subtitle
+            font.bold: true
+            elide: Text.ElideRight
           }
 
           Text {
-            width: parent.width
             textFormat: Text.PlainText
-            elide: Text.ElideMiddle
-            text: root.companionInstallCmd
-            color: Commons.Color.accent
+            text: "\u00b7"
+            color: Commons.Color.menu.text
+            opacity: 0.45
             font.family: Style.font.family
-            font.pixelSize: Style.font.caption
+            font.pixelSize: Style.font.subtitle
+          }
+
+          Text {
+            Layout.fillWidth: true
+            textFormat: Text.PlainText
+            text: root.strings.t("appGrid.settings")
+            color: Commons.Color.menu.text
+            opacity: 0.65
+            font.family: Style.font.family
+            font.pixelSize: Style.font.body
+            elide: Text.ElideRight
           }
 
           Button {
-            text: root.copyDone ? root.strings.t("settings.copied") : root.strings.t("settings.copyCommand")
+            text: "\u2715"
             bordered: true
             focusable: false
-            foreground: Commons.Color.popups.text
-            background: Commons.Color.popups.background
+            foreground: Commons.Color.menu.text
+            background: Commons.Color.menu.background
             accent: Commons.Color.accent
             fontSize: Style.font.caption
             horizontalPadding: Style.spacing.sm
-            verticalPadding: Style.space(2)
-            onClicked: {
-              root.copyInstallCommandRequested()
-              root.copyDone = true
-              copyResetTimer.restart()
+            verticalPadding: Style.space(4)
+            onClicked: root.close()
+          }
+        }
+
+        PanelSeparator {
+          Layout.fillWidth: true
+          foreground: Commons.Color.menu.text
+        }
+
+        RowLayout {
+          Layout.fillWidth: true
+          Layout.fillHeight: true
+          spacing: Style.spacing.md
+
+          Column {
+            Layout.preferredWidth: Style.space(184)
+            Layout.fillHeight: true
+            spacing: Style.spacing.xs
+
+            Repeater {
+              model: root.navItems
+
+              delegate: Rectangle {
+                required property var modelData
+                readonly property bool isActive: root.activeTab === modelData.id
+
+                width: parent ? parent.width : Style.space(184)
+                height: Style.space(36)
+                radius: Math.max(Style.space(6), Style.cornerRadius)
+                color: isActive
+                  ? Util.alpha(Commons.Color.accent, 0.16)
+                  : (navMouse.containsMouse ? Util.alpha(Commons.Color.menu.text, 0.06) : "transparent")
+                border.width: isActive ? 1 : 0
+                border.color: isActive ? Util.alpha(Commons.Color.accent, 0.35) : "transparent"
+
+                Rectangle {
+                  visible: isActive
+                  anchors.verticalCenter: parent.verticalCenter
+                  anchors.left: parent.left
+                  anchors.leftMargin: Style.space(4)
+                  width: Style.space(3)
+                  height: Style.space(16)
+                  radius: Style.space(2)
+                  color: Commons.Color.accent
+                }
+
+                RowLayout {
+                  anchors.fill: parent
+                  anchors.leftMargin: Style.space(14)
+                  anchors.rightMargin: Style.spacing.sm
+                  spacing: Style.spacing.sm
+
+                  Text {
+                    textFormat: Text.PlainText
+                    text: modelData.glyph
+                    color: isActive ? Commons.Color.accent : Commons.Color.menu.text
+                    opacity: isActive ? 1.0 : 0.72
+                    font.family: Style.font.family
+                    font.pixelSize: Style.font.body
+                  }
+
+                  Text {
+                    Layout.fillWidth: true
+                    textFormat: Text.PlainText
+                    text: root.strings.t(modelData.labelKey)
+                    color: Commons.Color.menu.text
+                    font.family: Style.font.family
+                    font.pixelSize: Style.font.body
+                    font.bold: isActive
+                    elide: Text.ElideRight
+                  }
+                }
+
+                MouseArea {
+                  id: navMouse
+                  anchors.fill: parent
+                  hoverEnabled: true
+                  cursorShape: Qt.PointingHandCursor
+                  onClicked: root.activeTab = modelData.id
+                }
+              }
+            }
+          }
+
+          Rectangle {
+            Layout.fillHeight: true
+            width: Math.max(1, Style.spacing.hairline)
+            color: Util.alpha(Commons.Color.menu.text, 0.14)
+          }
+
+          Flickable {
+            id: contentFlick
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            contentWidth: width
+            contentHeight: pageCol.implicitHeight
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+
+            Column {
+              id: pageCol
+              width: contentFlick.width
+              spacing: Style.spacing.md
+
+              Text {
+                width: parent.width
+                textFormat: Text.PlainText
+                text: {
+                  for (var i = 0; i < root.navItems.length; i++) {
+                    if (root.navItems[i].id === root.activeTab) return root.strings.t(root.navItems[i].labelKey)
+                  }
+                  return ""
+                }
+                color: Commons.Color.menu.text
+                font.family: Style.font.family
+                font.pixelSize: Style.font.subtitle
+                font.bold: true
+                elide: Text.ElideRight
+              }
+
+              SettingsPages {
+                id: pages
+                width: parent.width
+                strings: root.strings
+                bar: root.bar
+                activeTab: root.activeTab
+                barSize: root.barSize
+                iconSize: root.iconSize
+                configuredIconSize: root.configuredIconSize
+                windowFilter: root.windowFilter
+                showAppsButton: root.showAppsButton
+                twoLineClock: root.twoLineClock
+                hyprSettings: root.hyprSettings
+                activeBorderColor: root.activeBorderColor
+                idleDimMinutes: root.idleDimMinutes
+                companionInstalled: root.companionInstalled
+                companionInstallCmd: root.companionInstallCmd
+                nautilusMenuInstalled: root.nautilusMenuInstalled
+                copyDone: root.copyDone
+                nautilusRestartNeeded: root.nautilusRestartNeeded
+
+                onBarHeightRequested: function(px) { root.barHeightRequested(px) }
+                onIconSizeRequested: function(px) { root.iconSizeRequested(px) }
+                onBarPositionRequested: function(pos) { root.barPositionRequested(pos) }
+                onWindowFilterRequested: function(scope) { root.windowFilterRequested(scope) }
+                onTwoLineClockToggled: function(enabled) { root.twoLineClockToggled(enabled) }
+                onShowAppsButtonToggled: function(enabled) { root.showAppsButtonToggled(enabled) }
+                onNautilusMenuToggled: function(enabled) { root.nautilusMenuToggled(enabled) }
+                onRestartFilesRequested: {
+                  root.nautilusRestartNeeded = false
+                  root.restartFilesRequested()
+                }
+                onHyprOptionToggled: function(key, enabled) { root.hyprOptionToggled(key, enabled) }
+                onActiveBorderColorRequested: function(colorValue) { root.activeBorderColorRequested(colorValue) }
+                onIdleDimMinutesRequested: function(minutes) { root.idleDimMinutesRequested(minutes) }
+                onCopyInstallCommandRequested: {
+                  root.copyInstallCommandRequested()
+                  root.copyDone = true
+                  copyResetTimer.restart()
+                }
+                onDisplaySetupRequested: root.displaySetupRequested()
+              }
             }
           }
         }
       }
-
-      Repeater {
-        model: TaskbarModel.HYPR_SETTINGS_TOGGLES
-
-        delegate: SettingToggleRow {
-          required property var modelData
-          readonly property bool isEnabled: Boolean(root.hyprSettings && root.hyprSettings[modelData.key])
-
-          rowEnabled: root.companionInstalled
-          label: root.strings.t(modelData.labelKey)
-          checked: isEnabled
-          onToggled: root.hyprOptionToggled(modelData.key, !isEnabled)
-        }
-      }
-    }
-  }
-
-  component SettingToggleRow: Rectangle {
-    id: toggleRow
-
-    property string label: ""
-    property bool checked: false
-    property bool rowEnabled: true
-    signal toggled()
-
-    width: parent ? parent.width : 0
-    height: Math.max(Style.space(28), Style.spacing.popupRowHeight)
-    radius: Style.cornerRadius
-    opacity: rowEnabled ? 1.0 : 0.45
-    color: (rowEnabled && rowMouse.containsMouse) ? Style.hoverFill : "transparent"
-
-    Text {
-      anchors.verticalCenter: parent.verticalCenter
-      anchors.left: parent.left
-      anchors.leftMargin: Style.spacing.xs
-      anchors.right: sw.left
-      anchors.rightMargin: Style.spacing.sm
-      textFormat: Text.PlainText
-      text: toggleRow.label
-      elide: Text.ElideRight
-      color: Commons.Color.popups.text
-      font.family: Style.font.family
-      font.pixelSize: Style.font.body
-    }
-
-    ToggleSwitch {
-      id: sw
-      anchors.verticalCenter: parent.verticalCenter
-      anchors.right: parent.right
-      anchors.rightMargin: Style.spacing.xs
-      checked: toggleRow.checked
-      trackHeight: 18
-      interactive: false
-      cursorRing: false
-      foreground: Commons.Color.popups.text
-      accent: Commons.Color.accent
-    }
-
-    MouseArea {
-      id: rowMouse
-      anchors.fill: parent
-      enabled: toggleRow.rowEnabled
-      hoverEnabled: true
-      cursorShape: toggleRow.rowEnabled ? Qt.PointingHandCursor : Qt.ArrowCursor
-      onClicked: toggleRow.toggled()
     }
   }
 }

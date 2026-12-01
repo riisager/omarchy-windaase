@@ -51,6 +51,9 @@ local function make_harness()
         fullscreen = function(t) return record_dsp("window.fullscreen", t) end,
         close = function(t) return record_dsp("window.close", t) end,
       },
+      workspace = {
+        toggle_special = function(name) return record_dsp("workspace.toggle_special", { name = name }) end,
+      },
       focus = function(t) return record_dsp("focus", t) end,
     },
     get_config = function(key)
@@ -61,14 +64,40 @@ local function make_harness()
       if type(tbl) == "table" and type(tbl.input) == "table" and tbl.input.follow_mouse ~= nil then
         state.config["input.follow_mouse"] = tbl.input.follow_mouse
       end
+      if type(tbl) == "table" and type(tbl.general) == "table" and type(tbl.general.col) == "table"
+        and tbl.general.col.active_border ~= nil then
+        state.config["general.col.active_border"] = tbl.general.col.active_border
+      end
+      if type(tbl) == "table" and type(tbl.group) == "table" and type(tbl.group.col) == "table"
+        and tbl.group.col.border_active ~= nil then
+        state.config["group.col.border_active"] = tbl.group.col.border_active
+      end
     end,
     dispatch = function(cmd)
       state.dispatches[#state.dispatches + 1] = cmd
-      if type(cmd) == "table" and type(cmd.window) == "table" and cmd.relative == false then
-        if cmd._kind == "window.resize" then
+      if type(cmd) == "table" and type(cmd.window) == "table" then
+        if cmd._kind == "window.resize" and cmd.relative == false then
           cmd.window.size = { x = cmd.x, y = cmd.y }
-        elseif cmd._kind == "window.move" then
+        elseif cmd._kind == "window.move" and cmd.relative == false then
           cmd.window.at = { x = cmd.x, y = cmd.y }
+        elseif cmd._kind == "window.move" and cmd.workspace ~= nil then
+          local ws_str = tostring(cmd.workspace)
+          cmd.window.workspace = { id = tonumber(ws_str) or -98, name = ws_str }
+        elseif cmd._kind == "window.tag" and type(cmd.tag) == "string" and cmd.tag:sub(1, 1) == "-" then
+          local drop = cmd.tag:sub(2)
+          local kept = {}
+          for _, tg in ipairs(cmd.window.tags or {}) do
+            if tg ~= drop then
+              kept[#kept + 1] = tg
+            end
+          end
+          cmd.window.tags = kept
+        end
+      elseif type(cmd) == "table" and cmd._kind == "workspace.toggle_special" and cmd.name == "minimized" then
+        for _, ws in ipairs(state.workspaces) do
+          if ws.name == "special:minimized" then
+            ws.visible = not ws.visible
+          end
         end
       end
     end,
@@ -116,6 +145,15 @@ local function make_harness()
     end,
     get_workspaces = function()
       return state.workspaces
+    end,
+    get_workspace = function(name)
+      local key = tostring(name or "")
+      for _, ws in ipairs(state.workspaces) do
+        if ws.name == key or tostring(ws.id) == key then
+          return ws
+        end
+      end
+      return nil
     end,
     get_active_window = function()
       return state.active_window
@@ -220,6 +258,32 @@ do
   _G.o.workspace_mode({ workspace = "2", mode = "dwindle" })
   assert(state.workspace_modes[prev_count + 1].mode == "floating", "non-floating workspace_mode call must coerce to floating")
   flush_timers()
+
+  local tmp_h = assert(io.popen("mktemp -d"))
+  local tmp_state = assert(tmp_h:read("*l"))
+  tmp_h:close()
+  local layouts_dir = tmp_state .. "/omarchy/workspace-layouts"
+  os.execute(string.format('mkdir -p "%s"', layouts_dir))
+
+  local ws_list = { { id = 1, name = "1" } }
+  assert(floating_only.workspace_layouts_need_sync(tmp_state, ws_list) == true, "missing default.lua must request sync")
+
+  local df = assert(io.open(layouts_dir .. "/default.lua", "w"))
+  df:write('o.workspace_mode({ default = "floating" })\n')
+  df:close()
+  assert(floating_only.workspace_layouts_need_sync(tmp_state, ws_list) == false, "floating default with no stale workspace files should not sync")
+
+  local w1f = assert(io.open(layouts_dir .. "/1.lua", "w"))
+  w1f:write('o.workspace_mode({ workspace = "1", mode = "dwindle" })\n')
+  w1f:close()
+  assert(floating_only.workspace_layouts_need_sync(tmp_state, ws_list) == true, "non-floating 1.lua must request sync")
+
+  local w1f_float = assert(io.open(layouts_dir .. "/1.lua", "w"))
+  w1f_float:write('o.workspace_mode({ workspace = "1", mode = "floating" })\n')
+  w1f_float:close()
+  assert(floating_only.workspace_layouts_need_sync(tmp_state, ws_list) == false, "floating 1.lua should not request sync")
+
+  os.execute(string.format('rm -rf "%s"', tmp_state))
 
   floating_only.setup({ floating_only = false })
   assert(_G.o.workspace_mode == base_fn, "disabling floating_only must restore original o.workspace_mode")
@@ -640,6 +704,153 @@ do
       w_chrom.at.x, w_chrom.at.y, w_chrom.size.x, w_chrom.size.y
     )
   )
+end
+
+-- 11. External URL activation (window.active) unminimizes special:minimized Chromium and contains it on DVI-I-1
+do
+  local state, flush_timers, emit = make_harness()
+  local dvi1 = {
+    id = 1, name = "DVI-I-1", x = 0, y = 0, width = 1920, height = 1080, scale = 1, transform = 0,
+    reserved = { 0, 0, 0, 40 }, active_workspace = { id = 81 },
+  }
+  state.monitors = { dvi1 }
+  state.active_monitor = dvi1
+  state.workspaces = {
+    { id = 81, name = "81", monitor = dvi1 },
+    { id = -98, name = "special:minimized", monitor = dvi1, visible = true },
+  }
+  state.active_workspace = state.workspaces[1]
+
+  for mod in pairs(package.loaded) do
+    if mod == "hypr" or mod:sub(1, 5) == "hypr." then
+      package.loaded[mod] = nil
+    end
+  end
+
+  local snap = require("hypr.windaase.snap")
+  snap.setup({ aero_snap = false, soft_maximize = true, auto_raise = true })
+
+  local w_chrom = {
+    address = "0x5593a8bbfcc0",
+    floating = true,
+    mapped = true,
+    hidden = false,
+    fullscreen = 0,
+    tags = { "omarchy-floating-workspace", "omarchy-minimized-from-81" },
+    workspace = state.workspaces[2],
+    monitor = dvi1,
+    at = { x = -382, y = -88 },
+    size = { x = 1946, y = 1014 },
+  }
+  state.windows = { w_chrom }
+  state.active_window = w_chrom
+  state.dispatches = {}
+
+  emit("window.active", w_chrom)
+
+  assert(w_chrom.workspace.name == "81", "activated minimized window must move from special:minimized to active workspace 81")
+  assert(#w_chrom.tags == 1 and w_chrom.tags[1] == "omarchy-floating-workspace", "minimized tag must be stripped on activation restore")
+  assert(state.workspaces[2].visible == false, "special:minimized overlay must be hidden on activation restore")
+  assert(
+    w_chrom.at.x == 10 and w_chrom.at.y == 40 and w_chrom.size.x == 1900 and w_chrom.size.y == 990,
+    string.format(
+      "restored minimized Chromium must be contained to (10,40) 1900x990, got (%d,%d) %dx%d",
+      w_chrom.at.x, w_chrom.at.y, w_chrom.size.x, w_chrom.size.y
+    )
+  )
+  flush_timers()
+end
+
+-- 12. Focus-switch race: first tick after switching from Teams clamps already-jumped Chromium immediately
+do
+  local state, flush_timers = make_harness()
+  local dvi1 = {
+    id = 1, name = "DVI-I-1", x = 0, y = 0, width = 1920, height = 1080, scale = 1, transform = 0,
+    reserved = { 0, 0, 0, 40 }, active_workspace = { id = 81 },
+  }
+  state.monitors = { dvi1 }
+  state.active_monitor = dvi1
+  state.workspaces = { { id = 81, name = "81", monitor = dvi1 } }
+  state.active_workspace = state.workspaces[1]
+
+  local w_teams = {
+    address = "0x5593a8d8e810",
+    floating = true,
+    mapped = true,
+    hidden = false,
+    fullscreen = 0,
+    tags = { "omarchy-floating-workspace" },
+    workspace = state.workspaces[1],
+    monitor = dvi1,
+    at = { x = 966, y = 40 },
+    size = { x = 944, y = 990 },
+  }
+  local w_chrom = {
+    address = "0x5593a8bbfcc0",
+    floating = true,
+    mapped = true,
+    hidden = false,
+    fullscreen = 0,
+    tags = { "omarchy-floating-workspace" },
+    workspace = state.workspaces[1],
+    monitor = dvi1,
+    at = { x = -382, y = -88 },
+    size = { x = 1946, y = 1014 },
+  }
+  state.windows = { w_teams, w_chrom }
+  state.active_window = w_teams
+
+  for mod in pairs(package.loaded) do
+    if mod == "hypr" or mod:sub(1, 5) == "hypr." then
+      package.loaded[mod] = nil
+    end
+  end
+
+  local windaase = require("hypr.windaase")
+  windaase.setup({ aero_snap = true, snap_layouts = true, snap_resize = true, alt_tab = false, floating_only = false })
+  -- Run initial setup timers + first 50 ms tick while Teams is active (prev_sample tracks Teams)
+  flush_timers()
+  flush_timers()
+
+  -- Switch active window directly to off-screen Chromium without emitting window.active first
+  state.active_window = w_chrom
+  flush_timers()
+
+  assert(
+    w_chrom.at.x == 10 and w_chrom.at.y == 40 and w_chrom.size.x == 1900 and w_chrom.size.y == 990,
+    string.format(
+      "first tick after focus switch must clamp off-screen Chromium immediately, got (%d,%d) %dx%d",
+      w_chrom.at.x, w_chrom.at.y, w_chrom.size.x, w_chrom.size.y
+    )
+  )
+end
+
+-- 13. active_border_color applies #RRGGBB, none, and leaves theme untouched when empty
+do
+  local state = make_harness()
+  for mod in pairs(package.loaded) do
+    if mod == "hypr" or mod:sub(1, 5) == "hypr." then
+      package.loaded[mod] = nil
+    end
+  end
+
+  local windaase = require("hypr.windaase")
+  assert(windaase.resolve_border_color_value("#22C55E") == "rgb(22c55e)")
+  assert(windaase.resolve_border_color_value("none") == "rgba(00000000)")
+  assert(windaase.resolve_border_color_value("") == nil)
+  assert(windaase.resolve_border_color_value("bad") == nil)
+
+  windaase.setup({ aero_snap = false, snap_layouts = false, snap_resize = false, alt_tab = false, active_border_color = "#22c55e" })
+  assert(state.config["general.col.active_border"] == "rgb(22c55e)")
+  assert(state.config["group.col.border_active"] == "rgb(22c55e)")
+
+  windaase.setup({ aero_snap = false, snap_layouts = false, snap_resize = false, alt_tab = false, active_border_color = "none" })
+  assert(state.config["general.col.active_border"] == "rgba(00000000)")
+  assert(state.config["group.col.border_active"] == "rgba(00000000)")
+
+  state.config["general.col.active_border"] = "theme-gradient"
+  windaase.setup({ aero_snap = false, snap_layouts = false, snap_resize = false, alt_tab = false, active_border_color = "" })
+  assert(state.config["general.col.active_border"] == "theme-gradient", "empty active_border_color must leave theme border untouched")
 end
 
 print("ALL LUA MODULE TESTS PASSED")

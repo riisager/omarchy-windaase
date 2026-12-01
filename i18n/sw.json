@@ -95,5 +95,19 @@
   "display.revert": "Rejesha",
   "display.applyError": "Haikuweza kutumia mipangilio ya skrini.",
   "settings.floatingOnly": "Madirisha yanayoelea pekee",
-  "settings.snapResize": "Snap Resize"
+  "settings.snapResize": "Snap Resize",
+  "settings.borderColor": "Rangi ya mpaka wa dirisha",
+  "settings.borderColorTheme": "Mandhari",
+  "settings.borderColorOff": "Zima",
+  "settings.sectionPower": "Nishati",
+  "settings.idleDim": "Punguza mwangaza wa skrini ikiwa haitumiki",
+  "settings.idleDimOff": "Imezimwa",
+  "settings.minValue": "%1 dk",
+  "settings.idleDimHint": "Hupunguza mwangaza wa skrini ya laptop kabla ya kihifadhi skrini ili kuokoa betri.",
+  "settings.navWindows": "Madirisha na Snap",
+  "settings.navAppearance": "Mwonekano",
+  "settings.navSystem": "Nishati na Mfumo",
+  "settings.groupWindowMode": "Hali ya dirisha",
+  "settings.groupSnap": "Snap na Miundo",
+  "settings.groupBehavior": "Umakinifu na Njia za mkato"
 }

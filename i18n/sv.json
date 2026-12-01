@@ -95,5 +95,19 @@
   "display.revert": "Återställ",
   "display.applyError": "Kunde inte tillämpa skärminställningarna.",
   "settings.floatingOnly": "Endast flytande fönster",
-  "settings.snapResize": "Snap Resize"
+  "settings.snapResize": "Snap Resize",
+  "settings.borderColor": "Fönsterramfärg",
+  "settings.borderColorTheme": "Tema",
+  "settings.borderColorOff": "Av",
+  "settings.sectionPower": "Ström",
+  "settings.idleDim": "Dämpa skärmen vid inaktivitet",
+  "settings.idleDimOff": "Av",
+  "settings.minValue": "%1 min",
+  "settings.idleDimHint": "Sänker skärmens ljusstyrka före skärmsläckaren för att spara batteri.",
+  "settings.navWindows": "Fönster & Snap",
+  "settings.navAppearance": "Utseende",
+  "settings.navSystem": "Ström & System",
+  "settings.groupWindowMode": "Fönsterläge",
+  "settings.groupSnap": "Snap & Layouter",
+  "settings.groupBehavior": "Fokus & Genvägar"
 }

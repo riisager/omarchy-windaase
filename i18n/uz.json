@@ -95,5 +95,19 @@
   "display.revert": "Bekor qilish",
   "display.applyError": "Ekran sozlamalarini qo'llab bo'lmadi.",
   "settings.floatingOnly": "Faqat suzuvchi oynalar",
-  "settings.snapResize": "Snap Resize"
+  "settings.snapResize": "Snap Resize",
+  "settings.borderColor": "Oyna hoshiyasi rangi",
+  "settings.borderColorTheme": "Mavzu",
+  "settings.borderColorOff": "O‘chiq",
+  "settings.sectionPower": "Quvvat",
+  "settings.idleDim": "Faolsizlikda ekranni xiralashtirish",
+  "settings.idleDimOff": "Oʻchiq",
+  "settings.minValue": "%1 daq",
+  "settings.idleDimHint": "Batareyani tejash uchun ekran saqlagichdan oldin noutbuk ekranini xiralashtiradi.",
+  "settings.navWindows": "Oynalar va Snap",
+  "settings.navAppearance": "Koʻrinish",
+  "settings.navSystem": "Quvvat va Tizim",
+  "settings.groupWindowMode": "Oyna rejimi",
+  "settings.groupSnap": "Snap va Tartiblar",
+  "settings.groupBehavior": "Fokus va Tugmalar"
 }

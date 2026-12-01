@@ -95,5 +95,19 @@
   "display.revert": "Visszavonás",
   "display.applyError": "Nem sikerült alkalmazni a kijelzőbeállításokat.",
   "settings.floatingOnly": "Csak lebegő ablakok",
-  "settings.snapResize": "Snap Resize"
+  "settings.snapResize": "Snap Resize",
+  "settings.borderColor": "Ablakkeret színe",
+  "settings.borderColorTheme": "Téma",
+  "settings.borderColorOff": "Ki",
+  "settings.sectionPower": "Energiagazdálkodás",
+  "settings.idleDim": "Kijelző elsötétítése tétlenségkor",
+  "settings.idleDimOff": "Ki",
+  "settings.minValue": "%1 p",
+  "settings.idleDimHint": "A képernyővédő előtt csökkenti a laptop képernyőjének fényerejét az akkumulátor kímélése érdekében.",
+  "settings.navWindows": "Ablakok és Snap",
+  "settings.navAppearance": "Megjelenés",
+  "settings.navSystem": "Energia és rendszer",
+  "settings.groupWindowMode": "Ablakmód",
+  "settings.groupSnap": "Snap és elrendezések",
+  "settings.groupBehavior": "Fókusz és gyorsbillentyűk"
 }

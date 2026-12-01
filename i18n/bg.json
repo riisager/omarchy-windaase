@@ -95,5 +95,19 @@
   "display.revert": "Върни",
   "display.applyError": "Настройките на дисплея не можаха да бъдат приложени.",
   "settings.floatingOnly": "Само плаващи прозорци",
-  "settings.snapResize": "Snap Resize"
+  "settings.snapResize": "Snap Resize",
+  "settings.borderColor": "Цвят на рамката",
+  "settings.borderColorTheme": "Тема",
+  "settings.borderColorOff": "Изкл.",
+  "settings.sectionPower": "Захранване",
+  "settings.idleDim": "Затъмняване при неактивност",
+  "settings.idleDimOff": "Изкл.",
+  "settings.minValue": "%1 мин",
+  "settings.idleDimHint": "Намалява яркостта на екрана преди скрийнсейвъра за пестене на батерия.",
+  "settings.navWindows": "Прозорци и подреждане",
+  "settings.navAppearance": "Външен вид",
+  "settings.navSystem": "Захранване и система",
+  "settings.groupWindowMode": "Режим на прозорците",
+  "settings.groupSnap": "Snap и оформления",
+  "settings.groupBehavior": "Фокус и клавишни комбинации"
 }

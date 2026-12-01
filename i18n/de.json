@@ -95,5 +95,19 @@
   "display.revert": "Rückgängig",
   "display.applyError": "Anzeigeeinstellungen konnten nicht angewendet werden.",
   "settings.floatingOnly": "Nur schwebende Fenster",
-  "settings.snapResize": "Snap Resize"
+  "settings.snapResize": "Snap Resize",
+  "settings.borderColor": "Fensterrahmenfarbe",
+  "settings.borderColorTheme": "Design",
+  "settings.borderColorOff": "Aus",
+  "settings.sectionPower": "Energie",
+  "settings.idleDim": "Bildschirm bei Inaktivität abdunkeln",
+  "settings.idleDimOff": "Aus",
+  "settings.minValue": "%1 Min.",
+  "settings.idleDimHint": "Dimmt den Laptop-Bildschirm vor dem Bildschirmschoner, um Akku zu sparen.",
+  "settings.navWindows": "Fenster & Snap",
+  "settings.navAppearance": "Erscheinungsbild",
+  "settings.navSystem": "Energie & System",
+  "settings.groupWindowMode": "Fenstermodus",
+  "settings.groupSnap": "Snap & Layouts",
+  "settings.groupBehavior": "Fokus & Tastenkürzel"
 }

@@ -95,5 +95,19 @@
   "display.revert": "Reverter",
   "display.applyError": "Não foi possível aplicar as configurações de tela.",
   "settings.floatingOnly": "Somente janelas flutuantes",
-  "settings.snapResize": "Snap Resize"
+  "settings.snapResize": "Snap Resize",
+  "settings.borderColor": "Cor da borda da janela",
+  "settings.borderColorTheme": "Tema",
+  "settings.borderColorOff": "Desligado",
+  "settings.sectionPower": "Energia",
+  "settings.idleDim": "Escurecer tela quando ocioso",
+  "settings.idleDimOff": "Desativado",
+  "settings.minValue": "%1 min",
+  "settings.idleDimHint": "Reduz o brilho da tela do notebook antes do protetor de tela para economizar bateria.",
+  "settings.navWindows": "Janelas e Snap",
+  "settings.navAppearance": "Aparência",
+  "settings.navSystem": "Energia e Sistema",
+  "settings.groupWindowMode": "Modo de janela",
+  "settings.groupSnap": "Snap e Layouts",
+  "settings.groupBehavior": "Foco e Atalhos"
 }

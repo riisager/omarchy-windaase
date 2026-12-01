@@ -95,5 +95,19 @@
   "display.revert": "Reverter",
   "display.applyError": "Não foi possível aplicar as definições de ecrã.",
   "settings.floatingOnly": "Apenas janelas flutuantes",
-  "settings.snapResize": "Snap Resize"
+  "settings.snapResize": "Snap Resize",
+  "settings.borderColor": "Cor da borda da janela",
+  "settings.borderColorTheme": "Tema",
+  "settings.borderColorOff": "Desligado",
+  "settings.sectionPower": "Energia",
+  "settings.idleDim": "Escurecer ecrã quando inativo",
+  "settings.idleDimOff": "Desligado",
+  "settings.minValue": "%1 min",
+  "settings.idleDimHint": "Reduz o brilho do ecrã antes da proteção de ecrã para poupar bateria.",
+  "settings.navWindows": "Janelas e Snap",
+  "settings.navAppearance": "Aspeto",
+  "settings.navSystem": "Energia e Sistema",
+  "settings.groupWindowMode": "Modo de janela",
+  "settings.groupSnap": "Snap e Esquemas",
+  "settings.groupBehavior": "Foco e Atalhos"
 }

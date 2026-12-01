@@ -95,5 +95,19 @@
   "display.revert": "Khôi phục",
   "display.applyError": "Không thể áp dụng cài đặt màn hình.",
   "settings.floatingOnly": "Chỉ cửa sổ nổi",
-  "settings.snapResize": "Snap Resize"
+  "settings.snapResize": "Snap Resize",
+  "settings.borderColor": "Màu viền cửa sổ",
+  "settings.borderColorTheme": "Chủ đề",
+  "settings.borderColorOff": "Tắt",
+  "settings.sectionPower": "Nguồn điện",
+  "settings.idleDim": "Làm mờ màn hình khi không dùng",
+  "settings.idleDimOff": "Tắt",
+  "settings.minValue": "%1 phút",
+  "settings.idleDimHint": "Giảm độ sáng màn hình laptop trước trình bảo vệ màn hình để tiết kiệm pin.",
+  "settings.navWindows": "Cửa sổ & Snap",
+  "settings.navAppearance": "Giao diện",
+  "settings.navSystem": "Nguồn & Hệ thống",
+  "settings.groupWindowMode": "Chế độ cửa sổ",
+  "settings.groupSnap": "Snap & Bố cục",
+  "settings.groupBehavior": "Tiêu điểm & Phím tắt"
 }

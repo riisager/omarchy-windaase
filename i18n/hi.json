@@ -95,5 +95,19 @@
   "display.revert": "वापस लौटाएं",
   "display.applyError": "डिस्प्ले सेटिंग्स लागू नहीं की जा सकीं।",
   "settings.floatingOnly": "केवल फ़्लोटिंग विंडो",
-  "settings.snapResize": "Snap Resize"
+  "settings.snapResize": "Snap Resize",
+  "settings.borderColor": "विंडो बॉर्डर रंग",
+  "settings.borderColorTheme": "थीम",
+  "settings.borderColorOff": "बंद",
+  "settings.sectionPower": "पावर",
+  "settings.idleDim": "निष्क्रिय रहने पर स्क्रीन धुंधली करें",
+  "settings.idleDimOff": "बंद",
+  "settings.minValue": "%1 मि",
+  "settings.idleDimHint": "बैटरी बचाने के लिए स्क्रीनसेवर से पहले लैपटॉप स्क्रीन की चमक कम करता है।",
+  "settings.navWindows": "विंडो और स्नैप",
+  "settings.navAppearance": "दिखावट",
+  "settings.navSystem": "पावर और सिस्टम",
+  "settings.groupWindowMode": "विंडो मोड",
+  "settings.groupSnap": "स्नैप और लेआउट",
+  "settings.groupBehavior": "फ़ोकस और शॉर्टकट"
 }

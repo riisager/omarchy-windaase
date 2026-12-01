@@ -95,5 +95,19 @@
   "display.revert": "Ripristina",
   "display.applyError": "Impossibile applicare le impostazioni dello schermo.",
   "settings.floatingOnly": "Solo finestre mobili",
-  "settings.snapResize": "Snap Resize"
+  "settings.snapResize": "Snap Resize",
+  "settings.borderColor": "Colore bordo finestra",
+  "settings.borderColorTheme": "Tema",
+  "settings.borderColorOff": "Disattivato",
+  "settings.sectionPower": "Energia",
+  "settings.idleDim": "Attenua schermo se inattivo",
+  "settings.idleDimOff": "Disattivato",
+  "settings.minValue": "%1 min",
+  "settings.idleDimHint": "Riduce la luminosità dello schermo prima del salvaschermo per risparmiare batteria.",
+  "settings.navWindows": "Finestre e Snap",
+  "settings.navAppearance": "Aspetto",
+  "settings.navSystem": "Energia e sistema",
+  "settings.groupWindowMode": "Modalità finestra",
+  "settings.groupSnap": "Snap e layout",
+  "settings.groupBehavior": "Focus e scorciatoie"
 }

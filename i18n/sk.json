@@ -95,5 +95,19 @@
   "display.revert": "Vrátiť",
   "display.applyError": "Nepodarilo sa použiť nastavenia obrazovky.",
   "settings.floatingOnly": "Iba plávajúce okná",
-  "settings.snapResize": "Snap Resize"
+  "settings.snapResize": "Snap Resize",
+  "settings.borderColor": "Farba okraja okna",
+  "settings.borderColorTheme": "Motív",
+  "settings.borderColorOff": "Vypnuté",
+  "settings.sectionPower": "Napájanie",
+  "settings.idleDim": "Stlmiť obrazovku pri nečinnosti",
+  "settings.idleDimOff": "Vypnuté",
+  "settings.minValue": "%1 min",
+  "settings.idleDimHint": "Pred spustením šetriča obrazovky stlmí jas displeja na úsporu batérie.",
+  "settings.navWindows": "Okná a prichytávanie",
+  "settings.navAppearance": "Vzhľad",
+  "settings.navSystem": "Napájanie a systém",
+  "settings.groupWindowMode": "Režim okien",
+  "settings.groupSnap": "Snap a rozloženia",
+  "settings.groupBehavior": "Zameranie a skratky"
 }

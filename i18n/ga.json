@@ -95,5 +95,19 @@
   "display.revert": "Cuir ar ais",
   "display.applyError": "Níorbh fhéidir socruithe an taispeántais a chur i bhfeidhm.",
   "settings.floatingOnly": "Fuinneoga ar snámh amháin",
-  "settings.snapResize": "Snap Resize"
+  "settings.snapResize": "Snap Resize",
+  "settings.borderColor": "Dath imlíne fuinneoige",
+  "settings.borderColorTheme": "Téama",
+  "settings.borderColorOff": "As",
+  "settings.sectionPower": "Cumhacht",
+  "settings.idleDim": "Maolaigh an scáileán agus é díomhaoin",
+  "settings.idleDimOff": "As",
+  "settings.minValue": "%1 nóim",
+  "settings.idleDimHint": "Laghdaíonn sé gile an scáileáin roimh an spárálaí scáileáin chun ceallraí a shábháil.",
+  "settings.navWindows": "Fuinneoga & Snap",
+  "settings.navAppearance": "Cuma",
+  "settings.navSystem": "Cumhacht & Córas",
+  "settings.groupWindowMode": "Mód fuinneoige",
+  "settings.groupSnap": "Snap & Leagan amach",
+  "settings.groupBehavior": "Fócas & Aicearraí"
 }

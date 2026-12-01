@@ -263,10 +263,14 @@ class ConfigHelperTests(unittest.TestCase):
                 "#!/bin/bash\n"
                 'modes_dir="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/workspace-layouts"\n'
                 'mkdir -p "$modes_dir"\n'
-                'for f in "$modes_dir"/[0-9]*.lua; do\n'
-                '  [[ -f "$f" ]] || continue\n'
-                '  rm -f "$f"\n'
-                "done\n"
+                'if [[ "${WINDASE_TEST_BUSY_WS1:-0}" == "1" ]]; then\n'
+                '  printf \'o.workspace_mode({ workspace = "1", mode = "dwindle" })\\n\' > "$modes_dir/1.lua"\n'
+                'else\n'
+                '  for f in "$modes_dir"/[0-9]*.lua; do\n'
+                '    [[ -f "$f" ]] || continue\n'
+                '    rm -f "$f"\n'
+                '  done\n'
+                'fi\n'
                 'printf \'o.workspace_mode({ default = "%s" })\\n\' "${1:-floating}" > "$modes_dir/default.lua"\n'
             ),
         }
@@ -324,12 +328,15 @@ class ConfigHelperTests(unittest.TestCase):
             handle.write('{"bar":{"position":"top"}}\n')
         with open(os.path.join(layouts_dir, "default.lua"), "w", encoding="utf-8") as handle:
             handle.write('o.workspace_mode({ default = "dwindle" })\n')
+        with open(os.path.join(layouts_dir, "2.lua"), "w", encoding="utf-8") as handle:
+            handle.write('o.workspace_mode({ workspace = "2", mode = "floating" })\n')
         with open(os.path.join(layouts_dir, "3.lua"), "w", encoding="utf-8") as handle:
             handle.write('o.workspace_mode({ workspace = "3", mode = "scrolling" })\n')
 
         env = self.env.copy()
         env["PATH"] = f"{stub_dir}:{env['PATH']}"
         env["XDG_STATE_HOME"] = state_home
+        env["WINDASE_TEST_BUSY_WS1"] = "1"
 
         res = subprocess.run(["bash", INSTALL_SH, "--full"], env=env, capture_output=True, text=True, check=False)
         self.assertEqual(res.returncode, 0, res.stderr + res.stdout)
@@ -346,10 +353,9 @@ class ConfigHelperTests(unittest.TestCase):
             self.read_text(os.path.join(layouts_dir, "default.lua")),
             'o.workspace_mode({ default = "floating" })\n',
         )
-        self.assertEqual(
-            self.read_text(os.path.join(layouts_dir, "3.lua")),
-            'o.workspace_mode({ workspace = "3", mode = "scrolling" })\n',
-        )
+        self.assertFalse(os.path.exists(os.path.join(layouts_dir, "1.lua")))
+        self.assertTrue(os.path.exists(os.path.join(layouts_dir, "2.lua")))
+        self.assertFalse(os.path.exists(os.path.join(layouts_dir, "3.lua")))
         windaase_cfg = self.read_json(os.path.join(self.omarchy_dir, "windaase.json"))
         self.assertTrue(windaase_cfg.get("floating_only"))
 
@@ -1367,9 +1373,11 @@ class ConfigHelperTests(unittest.TestCase):
             os.path.join(self.runtime_dir, "omarchy-windaase-snap.json"),
             os.path.join(self.runtime_dir, "omarchy-windaase-alttab.json"),
             os.path.join(self.runtime_dir, "omarchy-windaase-monitor-preview.json"),
+            os.path.join(self.runtime_dir, "omarchy-windaase-dim.json"),
             os.path.join(self.cache_dir, "omarchy-windaase-snap.json"),
             os.path.join(self.cache_dir, "omarchy-windaase-alttab.json"),
             os.path.join(self.cache_dir, "omarchy-windaase-monitor-preview.json"),
+            os.path.join(self.cache_dir, "omarchy-windaase-dim.json"),
         ]
         for path in runtime_files:
             with open(path, "w", encoding="utf-8") as handle:
@@ -1414,14 +1422,15 @@ class ConfigHelperTests(unittest.TestCase):
         self.assertTrue(os.path.exists(ws23))
 
         # No-arg enforce cleans remaining non-floating workspace overrides while keeping floating ones
-        res = self.run_helper("enforce-floating-workspace")
+        res = self.run_helper("enforce-floating-workspace", "--no-toast")
         self.assertEqual(res.returncode, 0, res.stderr)
         self.assertFalse(os.path.exists(ws23))
         self.assertTrue(os.path.exists(ws22))
 
-        # Invalid workspace IDs are rejected
+        # Invalid workspace IDs and unknown flags are rejected
         self.assertNotEqual(self.run_helper("enforce-floating-workspace", "../evil").returncode, 0)
         self.assertNotEqual(self.run_helper("enforce-floating-workspace", "0").returncode, 0)
+        self.assertNotEqual(self.run_helper("enforce-floating-workspace", "--bogus").returncode, 0)
 
         # Full hypr-set floating_only true (without --no-reload) also cleans non-floating overrides
         stub_dir = self._make_stub_bin()
@@ -1603,6 +1612,269 @@ class ConfigHelperTests(unittest.TestCase):
         self.assertFalse(os.path.exists(os.path.join(hypr_dir, "windaase")))
         self.assertFalse(os.path.exists(os.path.join(self.omarchy_dir, ".windaase.lock")))
         self.assertFalse(os.path.exists(os.path.join(self.omarchy_dir, "shell.toml")))
+
+    def test_install_disables_stock_dock_default_offline_and_keep_dock(self):
+        stub_dir = self._make_stub_bin()
+        hypr_dir = os.path.join(self.home, ".config", "hypr")
+        os.makedirs(hypr_dir, exist_ok=True)
+        with open(os.path.join(hypr_dir, "hyprland.lua"), "w", encoding="utf-8") as handle:
+            handle.write("-- Clean start\n")
+
+        log_path = os.path.join(self.home, "omarchy-calls.log")
+        fail_disable_stub = os.path.join(stub_dir, "omarchy")
+        with open(fail_disable_stub, "w", encoding="utf-8") as handle:
+            handle.write(
+                "#!/bin/bash\n"
+                f'printf "%s\\n" "$*" >> "{log_path}"\n'
+                'if [[ "${1:-} ${2:-}" == "plugin validate" ]]; then\n'
+                '  [[ -f "${3:-}/manifest.json" ]] || exit 1\n'
+                "fi\n"
+                'if [[ "${1:-} ${2:-} ${3:-}" == "plugin disable omarchy.dock" ]]; then\n'
+                "  exit 1\n"
+                "fi\n"
+                "exit 0\n"
+            )
+        os.chmod(fail_disable_stub, 0o755)
+
+        env = self.env.copy()
+        env["PATH"] = f"{stub_dir}:{env['PATH']}"
+        env["XDG_STATE_HOME"] = os.path.join(self.home, ".local", "state")
+
+        # 1. Default install with no shell.json and failing CLI falls back cleanly without duplicating
+        res1 = subprocess.run(["bash", INSTALL_SH], env=env, capture_output=True, text=True, check=False)
+        self.assertEqual(res1.returncode, 0, res1.stderr + res1.stdout)
+        shell_json_path = os.path.join(self.omarchy_dir, "shell.json")
+        self.assertEqual(self.read_json(shell_json_path).get("disabledPlugins"), ["omarchy.dock"])
+
+        res2 = subprocess.run(["bash", INSTALL_SH], env=env, capture_output=True, text=True, check=False)
+        self.assertEqual(res2.returncode, 0, res2.stderr + res2.stdout)
+        self.assertEqual(self.read_json(shell_json_path).get("disabledPlugins"), ["omarchy.dock"])
+
+        # 2. --keep-dock leaves omarchy.dock enabled
+        with open(shell_json_path, "w", encoding="utf-8") as handle:
+            json.dump({"disabledPlugins": []}, handle)
+        res3 = subprocess.run(
+            ["bash", INSTALL_SH, "--shell-only", "--keep-dock"],
+            env=env,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(res3.returncode, 0, res3.stderr + res3.stdout)
+        self.assertEqual(self.read_json(shell_json_path).get("disabledPlugins"), [])
+
+        # 3. Enabling floating_only without --no-reload also ensures stock dock fallback disable
+        res_hypr = subprocess.run(
+            [sys.executable, SCRIPT_PATH, "hypr-set", "floating_only", "true"],
+            env=env,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(res_hypr.returncode, 0, res_hypr.stderr + res_hypr.stdout)
+        self.assertEqual(self.read_json(shell_json_path).get("disabledPlugins"), ["omarchy.dock"])
+
+        # 4. Live omarchy CLI path invokes `plugin disable omarchy.dock`
+        with open(log_path, "w", encoding="utf-8") as handle:
+            handle.write("")
+        with open(fail_disable_stub, "w", encoding="utf-8") as handle:
+            handle.write(
+                "#!/bin/bash\n"
+                f'printf "%s\\n" "$*" >> "{log_path}"\n'
+                'if [[ "${1:-} ${2:-}" == "plugin validate" ]]; then\n'
+                '  [[ -f "${3:-}/manifest.json" ]] || exit 1\n'
+                "fi\n"
+                "exit 0\n"
+            )
+        os.chmod(fail_disable_stub, 0o755)
+        res4 = subprocess.run(["bash", INSTALL_SH], env=env, capture_output=True, text=True, check=False)
+        self.assertEqual(res4.returncode, 0, res4.stderr + res4.stdout)
+        self.assertIn("plugin disable omarchy.dock", self.read_text(log_path))
+
+    def test_border_color_cli_persists_live_keywords_and_theme_reset(self):
+        stub_dir = self._make_stub_bin()
+        hypr_log = os.path.join(self.home, "hyprctl-calls.log")
+        hyprctl_stub = os.path.join(stub_dir, "hyprctl")
+        with open(hyprctl_stub, "w", encoding="utf-8") as handle:
+            handle.write(f'#!/bin/bash\nprintf "%s\\n" "$*" >> "{hypr_log}"\nexit 0\n')
+        os.chmod(hyprctl_stub, 0o755)
+
+        env = self.env.copy()
+        env["PATH"] = f"{stub_dir}:{env['PATH']}"
+
+        def run_border(*args):
+            return subprocess.run(
+                [sys.executable, SCRIPT_PATH, "border-color", *args],
+                env=env,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+
+        cfg_path = os.path.join(self.omarchy_dir, "windaase.json")
+        res = run_border("#22C55E")
+        self.assertEqual(res.returncode, 0, res.stderr)
+        self.assertEqual(self.read_json(cfg_path).get("active_border_color"), "#22c55e")
+        calls = self.read_text(hypr_log).splitlines()
+        self.assertTrue(
+            any(c.startswith("eval ") and 'active_border = "rgb(22c55e)"' in c and 'border_active = "rgb(22c55e)"' in c for c in calls)
+        )
+
+        with open(hypr_log, "w", encoding="utf-8") as handle:
+            handle.write("")
+        res_off = run_border("none")
+        self.assertEqual(res_off.returncode, 0, res_off.stderr)
+        self.assertEqual(self.read_json(cfg_path).get("active_border_color"), "none")
+        off_calls = self.read_text(hypr_log).splitlines()
+        self.assertTrue(
+            any(c.startswith("eval ") and 'active_border = "rgba(00000000)"' in c and 'border_active = "rgba(00000000)"' in c for c in off_calls)
+        )
+
+        with open(hypr_log, "w", encoding="utf-8") as handle:
+            handle.write("")
+        res_theme = run_border("theme")
+        self.assertEqual(res_theme.returncode, 0, res_theme.stderr)
+        self.assertNotIn("active_border_color", self.read_json(cfg_path))
+        self.assertIn("reload", self.read_text(hypr_log).splitlines())
+
+        for bad in ("red", "#123", "#gggggg"):
+            self.assertNotEqual(run_border(bad).returncode, 0)
+
+    def test_idle_dim_minutes_and_brightness_lifecycle(self):
+        cfg_path = os.path.join(self.omarchy_dir, "windaase.json")
+        res = self.run_helper("idle-dim-minutes", "5")
+        self.assertEqual(res.returncode, 0, res.stderr)
+        self.assertEqual(self.read_json(cfg_path).get("idle_dim_minutes"), 5)
+
+        res_off = self.run_helper("idle-dim-minutes", "0")
+        self.assertEqual(res_off.returncode, 0, res_off.stderr)
+        self.assertNotIn("idle_dim_minutes", self.read_json(cfg_path))
+
+        for bad in ("-1", "61", "abc", "5.5"):
+            self.assertNotEqual(self.run_helper("idle-dim-minutes", bad).returncode, 0)
+
+        mod = self._load_helper_module()
+        self.assertEqual(mod.compute_dim_target(1000, 1000), 150)
+        self.assertEqual(mod.compute_dim_target(500, 1000), 150)
+        self.assertEqual(mod.compute_dim_target(200, 1000), 100)
+        self.assertEqual(mod.compute_dim_target(100, 1000), 50)
+        self.assertIsNone(mod.compute_dim_target(50, 1000))
+        self.assertIsNone(mod.compute_dim_target(0, 1000))
+        self.assertIsNone(mod.compute_dim_target(1, 10))
+        self.assertEqual(mod.parse_brightnessctl_machine("intel_backlight,backlight,120000,62%,192000\n"), (120000, 192000))
+
+        stub_dir = self._make_stub_bin()
+        level_file = os.path.join(self.home, "mock_backlight_level")
+        with open(level_file, "w", encoding="utf-8") as handle:
+            handle.write("192000\n")
+
+        hw_disp = os.path.join(stub_dir, "omarchy-hw-display")
+        with open(hw_disp, "w", encoding="utf-8") as handle:
+            handle.write("#!/bin/bash\nprintf 'intel_backlight\\n'\n")
+        os.chmod(hw_disp, 0o755)
+
+        bctl = os.path.join(stub_dir, "brightnessctl")
+        with open(bctl, "w", encoding="utf-8") as handle:
+            handle.write(
+                f"#!/bin/bash\n"
+                f'if [[ "$*" == *" -m"* ]]; then\n'
+                f'  curr=$(cat "{level_file}")\n'
+                f'  printf "intel_backlight,backlight,%s,62%%,192000\\n" "$curr"\n'
+                f'elif [[ "${{3:-}}" == "set" ]]; then\n'
+                f'  printf "%s\\n" "$4" > "{level_file}"\n'
+                f"fi\n"
+            )
+        os.chmod(bctl, 0o755)
+
+        env = self.env.copy()
+        env["PATH"] = f"{stub_dir}:{env['PATH']}"
+
+        def run_dim(action):
+            return subprocess.run(
+                [sys.executable, SCRIPT_PATH, "idle-dim", action],
+                env=env,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+
+        # Stay Awake skips dimming cleanly
+        stay_awake = os.path.join(self.state_home, "omarchy", "indicators", "stay-awake")
+        os.makedirs(os.path.dirname(stay_awake), exist_ok=True)
+        with open(stay_awake, "w", encoding="utf-8") as handle:
+            handle.write("")
+        res_sa = run_dim("dim")
+        self.assertEqual(res_sa.returncode, 0, res_sa.stderr)
+        self.assertEqual(json.loads(res_sa.stdout).get("status"), "stay-awake")
+        self.assertEqual(self.read_text(level_file).strip(), "192000")
+        os.unlink(stay_awake)
+
+        # Normal dim, double-dim guard, and restore
+        res_d1 = run_dim("dim")
+        self.assertEqual(res_d1.returncode, 0, res_d1.stderr)
+        p1 = json.loads(res_d1.stdout)
+        self.assertEqual(p1.get("status"), "dimmed")
+        self.assertEqual(p1.get("saved"), 192000)
+        self.assertEqual(p1.get("dimmed"), 28800)
+        self.assertEqual(self.read_text(level_file).strip(), "28800")
+
+        res_d2 = run_dim("dim")
+        self.assertEqual(res_d2.returncode, 0, res_d2.stderr)
+        self.assertEqual(json.loads(res_d2.stdout).get("status"), "already-dimmed")
+        self.assertEqual(self.read_text(level_file).strip(), "28800")
+
+        res_st = run_dim("status")
+        self.assertEqual(res_st.returncode, 0, res_st.stderr)
+        st_payload = json.loads(res_st.stdout)
+        self.assertTrue(st_payload.get("supported"))
+        self.assertTrue(st_payload.get("dimmed"))
+        self.assertEqual(st_payload.get("saved"), 192000)
+
+        res_r1 = run_dim("restore")
+        self.assertEqual(res_r1.returncode, 0, res_r1.stderr)
+        self.assertEqual(json.loads(res_r1.stdout).get("status"), "restored")
+        self.assertEqual(self.read_text(level_file).strip(), "192000")
+
+        # Manual brightness raise during dim is preserved on restore
+        with open(level_file, "w", encoding="utf-8") as handle:
+            handle.write("100000\n")
+        self.assertEqual(json.loads(run_dim("dim").stdout).get("status"), "dimmed")
+        with open(level_file, "w", encoding="utf-8") as handle:
+            handle.write("150000\n")
+        res_kept = run_dim("restore")
+        self.assertEqual(json.loads(res_kept.stdout).get("status"), "kept")
+        self.assertEqual(self.read_text(level_file).strip(), "150000")
+
+        # Unsupported desktop (no backlight device) degrades cleanly
+        empty_bl = os.path.join(self.home, "empty_backlight")
+        os.makedirs(empty_bl, exist_ok=True)
+        with open(hw_disp, "w", encoding="utf-8") as handle:
+            handle.write("#!/bin/bash\nexit 1\n")
+        env_desk = env.copy()
+        env_desk["OMARCHY_BACKLIGHT_PATH"] = empty_bl
+        res_desk = subprocess.run(
+            [sys.executable, SCRIPT_PATH, "idle-dim", "dim"],
+            env=env_desk,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(res_desk.returncode, 0, res_desk.stderr)
+        self.assertEqual(json.loads(res_desk.stdout).get("status"), "unsupported")
+
+        # Symlinked windaase.json must be refused across hypr-set, border-color, and idle-dim-minutes
+        victim = os.path.join(self.home, "victim.json")
+        with open(victim, "w", encoding="utf-8") as handle:
+            handle.write('{"keep":true}\n')
+        os.unlink(cfg_path)
+        os.symlink(victim, cfg_path)
+        for bad_args in (
+            ("hypr-set", "aero_snap", "false", "--no-reload"),
+            ("border-color", "#ff0000", "--no-reload"),
+            ("idle-dim-minutes", "5"),
+        ):
+            self.assertNotEqual(self.run_helper(*bad_args).returncode, 0)
+            self.assertEqual(self.read_text(victim), '{"keep":true}\n')
 
 
 if __name__ == "__main__":

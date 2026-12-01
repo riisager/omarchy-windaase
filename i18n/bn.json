@@ -95,5 +95,19 @@
   "display.revert": "পূর্বাবস্থায় ফেরান",
   "display.applyError": "ডিসপ্লে সেটিংস প্রয়োগ করা যায়নি।",
   "settings.floatingOnly": "শুধুমাত্র ভাসমান উইন্ডো",
-  "settings.snapResize": "Snap Resize"
+  "settings.snapResize": "Snap Resize",
+  "settings.borderColor": "উইন্ডোর বর্ডার রঙ",
+  "settings.borderColorTheme": "থিম",
+  "settings.borderColorOff": "বন্ধ",
+  "settings.sectionPower": "পাওয়ার",
+  "settings.idleDim": "নিষ্ক্রিয় থাকলে স্ক্রিন ম্লান করুন",
+  "settings.idleDimOff": "বন্ধ",
+  "settings.minValue": "%1 মি",
+  "settings.idleDimHint": "ব্যাটারি বাঁচাতে স্ক্রিনসেভারের আগে ল্যাপটপের স্ক্রিনের আলো কমায়।",
+  "settings.navWindows": "উইন্ডো ও স্ন্যাপ",
+  "settings.navAppearance": "চেহারা",
+  "settings.navSystem": "পাওয়ার ও সিস্টেম",
+  "settings.groupWindowMode": "উইন্ডো মোড",
+  "settings.groupSnap": "স্ন্যাপ ও লেআউট",
+  "settings.groupBehavior": "ফোকাস ও শর্টকাট"
 }

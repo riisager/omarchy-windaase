@@ -95,5 +95,19 @@
   "display.revert": "Atgriezt",
   "display.applyError": "Neizdevās lietot displeja iestatījumus.",
   "settings.floatingOnly": "Tikai peldošie logi",
-  "settings.snapResize": "Snap Resize"
+  "settings.snapResize": "Snap Resize",
+  "settings.borderColor": "Loga apmales krāsa",
+  "settings.borderColorTheme": "Motīvs",
+  "settings.borderColorOff": "Izslēgts",
+  "settings.sectionPower": "Enerģija",
+  "settings.idleDim": "Aptumšot ekrānu dīkstāvē",
+  "settings.idleDimOff": "Izslēgts",
+  "settings.minValue": "%1 min",
+  "settings.idleDimHint": "Pirms ekrānsaudzētāja samazina klēpjdatora ekrāna spilgtumu, lai taupītu akumulatoru.",
+  "settings.navWindows": "Logi un piesaiste",
+  "settings.navAppearance": "Izskats",
+  "settings.navSystem": "Enerģija un sistēma",
+  "settings.groupWindowMode": "Logu režīms",
+  "settings.groupSnap": "Snap un izkārtojumi",
+  "settings.groupBehavior": "Fokuss un saīsnes"
 }

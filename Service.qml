@@ -15,7 +15,14 @@ Item {
   property var manifest: null
 
   property var hyprSettings: TaskbarModel.defaultHyprSettings()
+  property int idleDimMinutes: 0
   readonly property bool ultrawideLayout: root.hyprSettings.ultrawide_layout === true
+  readonly property string configScriptPath: String(Qt.resolvedUrl("windaase-config.py")).replace(/^file:\/\//, "")
+
+  function applyHyprSettingsRaw(raw) {
+    root.hyprSettings = TaskbarModel.parseHyprSettings(raw)
+    root.idleDimMinutes = TaskbarModel.parseIdleDimMinutes(raw)
+  }
 
   property var layoutsConfig: SnapLayoutMath.DEFAULT_LAYOUTS_CONFIG
   readonly property int cardW: Number(layoutsConfig.cardW) || 84
@@ -263,7 +270,7 @@ Item {
 
   Component.onCompleted: {
     root.loadLayouts(layoutsFile.text())
-    root.hyprSettings = TaskbarModel.parseHyprSettings(hyprSettingsFile.text())
+    root.applyHyprSettingsRaw(hyprSettingsFile.text())
     Quickshell.execDetached(["bash", "-c", "[ -f " + Util.shellQuote(root.statePath) + " ] || printf '{\"open\":false}\\n' > " + Util.shellQuote(root.statePath) + "; [ -f " + Util.shellQuote(root.altTabStatePath) + " ] || printf '{\"open\":false}\\n' > " + Util.shellQuote(root.altTabStatePath)])
     Qt.callLater(function() {
       stateFile.reload()
@@ -285,8 +292,8 @@ Item {
     blockLoading: true
     printErrors: false
     onFileChanged: reload()
-    onLoaded: root.hyprSettings = TaskbarModel.parseHyprSettings(text())
-    onLoadFailed: root.hyprSettings = TaskbarModel.defaultHyprSettings()
+    onLoaded: root.applyHyprSettingsRaw(text())
+    onLoadFailed: root.applyHyprSettingsRaw("")
   }
 
   FileView {
@@ -371,6 +378,17 @@ Item {
       }
       root.showMonitorIdentify(list)
     }
+
+    function setIdleDimMinutes(minutes: int): void {
+      root.idleDimMinutes = TaskbarModel.normalizeIdleDimMinutes(minutes)
+      hyprSettingsFile.reload()
+    }
+  }
+
+  IdleDimController {
+    id: idleDimController
+    dimMinutes: root.idleDimMinutes
+    configScriptPath: root.configScriptPath
   }
 
   SnapOverlayWindow {

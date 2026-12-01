@@ -95,5 +95,19 @@
   "display.revert": "Врати",
   "display.applyError": "Није могуће применити подешавања екрана.",
   "settings.floatingOnly": "Само плутајући прозори",
-  "settings.snapResize": "Snap Resize"
+  "settings.snapResize": "Snap Resize",
+  "settings.borderColor": "Боја ивице прозора",
+  "settings.borderColorTheme": "Тема",
+  "settings.borderColorOff": "Искључено",
+  "settings.sectionPower": "Напајање",
+  "settings.idleDim": "Затамни екран при неактивности",
+  "settings.idleDimOff": "Искљ.",
+  "settings.minValue": "%1 мин",
+  "settings.idleDimHint": "Смањује осветљење екрана пре чувара екрана ради уштеде батерије.",
+  "settings.navWindows": "Прозори и Snap",
+  "settings.navAppearance": "Изглед",
+  "settings.navSystem": "Напајање и систем",
+  "settings.groupWindowMode": "Режим прозора",
+  "settings.groupSnap": "Snap и распореди",
+  "settings.groupBehavior": "Фокус и пречице"
 }

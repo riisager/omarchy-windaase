@@ -95,5 +95,19 @@
   "display.revert": "Rétablir",
   "display.applyError": "Impossible d'appliquer les paramètres d'affichage.",
   "settings.floatingOnly": "Fenêtres flottantes uniquement",
-  "settings.snapResize": "Snap Resize"
+  "settings.snapResize": "Snap Resize",
+  "settings.borderColor": "Couleur de bordure",
+  "settings.borderColorTheme": "Thème",
+  "settings.borderColorOff": "Désactivé",
+  "settings.sectionPower": "Alimentation",
+  "settings.idleDim": "Assombrir l'écran en cas d'inactivité",
+  "settings.idleDimOff": "Désactivé",
+  "settings.minValue": "%1 min",
+  "settings.idleDimHint": "Réduit la luminosité de l'écran avant l'économiseur d'écran pour économiser la batterie.",
+  "settings.navWindows": "Fenêtres et Snap",
+  "settings.navAppearance": "Apparence",
+  "settings.navSystem": "Alimentation et système",
+  "settings.groupWindowMode": "Mode fenêtre",
+  "settings.groupSnap": "Snap et dispositions",
+  "settings.groupBehavior": "Focus et raccourcis"
 }

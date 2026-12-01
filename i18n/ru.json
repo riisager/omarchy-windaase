@@ -95,5 +95,19 @@
   "display.revert": "Отменить",
   "display.applyError": "Не удалось применить настройки дисплея.",
   "settings.floatingOnly": "Только плавающие окна",
-  "settings.snapResize": "Snap Resize"
+  "settings.snapResize": "Snap Resize",
+  "settings.borderColor": "Цвет рамки окна",
+  "settings.borderColorTheme": "Тема",
+  "settings.borderColorOff": "Выкл.",
+  "settings.sectionPower": "Питание",
+  "settings.idleDim": "Затемнять экран при простое",
+  "settings.idleDimOff": "Выкл.",
+  "settings.minValue": "%1 мин",
+  "settings.idleDimHint": "Снижает яркость экрана ноутбука перед заставкой для экономии батареи.",
+  "settings.navWindows": "Окна и привязка",
+  "settings.navAppearance": "Внешний вид",
+  "settings.navSystem": "Питание и система",
+  "settings.groupWindowMode": "Режим окон",
+  "settings.groupSnap": "Snap и макеты",
+  "settings.groupBehavior": "Фокус и сочетания"
 }

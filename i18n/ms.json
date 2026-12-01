@@ -95,5 +95,19 @@
   "display.revert": "Kembalikan",
   "display.applyError": "Tidak dapat menggunakan tetapan paparan.",
   "settings.floatingOnly": "Tetingkap terapung sahaja",
-  "settings.snapResize": "Snap Resize"
+  "settings.snapResize": "Snap Resize",
+  "settings.borderColor": "Warna sempadan tetingkap",
+  "settings.borderColorTheme": "Tema",
+  "settings.borderColorOff": "Mati",
+  "settings.sectionPower": "Kuasa",
+  "settings.idleDim": "Malapkan skrin apabila melahu",
+  "settings.idleDimOff": "Mati",
+  "settings.minValue": "%1 min",
+  "settings.idleDimHint": "Memalapkan skrin komputer riba sebelum penyelamat skrin untuk menjimatkan bateri.",
+  "settings.navWindows": "Tetingkap & Snap",
+  "settings.navAppearance": "Penampilan",
+  "settings.navSystem": "Kuasa & Sistem",
+  "settings.groupWindowMode": "Mod tetingkap",
+  "settings.groupSnap": "Snap & Susun Atur",
+  "settings.groupBehavior": "Fokus & Pintasan"
 }

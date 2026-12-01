@@ -95,5 +95,19 @@
   "display.revert": "Tilbakestill",
   "display.applyError": "Kunne ikke bruke skjerminnstillingene.",
   "settings.floatingOnly": "Kun flytende vinduer",
-  "settings.snapResize": "Snap Resize"
+  "settings.snapResize": "Snap Resize",
+  "settings.borderColor": "Vindusrammefarge",
+  "settings.borderColorTheme": "Tema",
+  "settings.borderColorOff": "Av",
+  "settings.sectionPower": "Strøm",
+  "settings.idleDim": "Demp skjerm ved inaktivitet",
+  "settings.idleDimOff": "Av",
+  "settings.minValue": "%1 min",
+  "settings.idleDimHint": "Demper skjermen før skjermspareren for å spare batteri.",
+  "settings.navWindows": "Vinduer & Snap",
+  "settings.navAppearance": "Utseende",
+  "settings.navSystem": "Strøm & System",
+  "settings.groupWindowMode": "Vindusmodus",
+  "settings.groupSnap": "Snap & Oppsett",
+  "settings.groupBehavior": "Fokus & Snarveier"
 }

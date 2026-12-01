@@ -95,5 +95,19 @@
   "display.revert": "Revertir",
   "display.applyError": "No se pudieron aplicar los ajustes de pantalla.",
   "settings.floatingOnly": "Solo ventanas flotantes",
-  "settings.snapResize": "Snap Resize"
+  "settings.snapResize": "Snap Resize",
+  "settings.borderColor": "Color del borde",
+  "settings.borderColorTheme": "Tema",
+  "settings.borderColorOff": "Desactivado",
+  "settings.sectionPower": "Energía",
+  "settings.idleDim": "Atenuar pantalla al estar inactivo",
+  "settings.idleDimOff": "Desactivado",
+  "settings.minValue": "%1 min",
+  "settings.idleDimHint": "Reduce el brillo de la pantalla antes del protector para ahorrar batería.",
+  "settings.navWindows": "Ventanas y ajuste",
+  "settings.navAppearance": "Apariencia",
+  "settings.navSystem": "Energía y sistema",
+  "settings.groupWindowMode": "Modo de ventana",
+  "settings.groupSnap": "Snap y diseños",
+  "settings.groupBehavior": "Enfoque y atajos"
 }

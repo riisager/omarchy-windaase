@@ -95,5 +95,19 @@
   "display.revert": "Taasta",
   "display.applyError": "Kuvasätteid ei saanud rakendada.",
   "settings.floatingOnly": "Ainult ujuvad aknad",
-  "settings.snapResize": "Snap Resize"
+  "settings.snapResize": "Snap Resize",
+  "settings.borderColor": "Akna äärise värv",
+  "settings.borderColorTheme": "Teema",
+  "settings.borderColorOff": "Väljas",
+  "settings.sectionPower": "Toide",
+  "settings.idleDim": "Tumenda ekraan jõudeolekus",
+  "settings.idleDimOff": "Väljas",
+  "settings.minValue": "%1 min",
+  "settings.idleDimHint": "Vähendab sülearvuti ekraani heledust enne ekraanisäästjat aku säästmiseks.",
+  "settings.navWindows": "Aknad ja kinnitamine",
+  "settings.navAppearance": "Välimus",
+  "settings.navSystem": "Toide ja süsteem",
+  "settings.groupWindowMode": "Aknarežiim",
+  "settings.groupSnap": "Snap ja paigutused",
+  "settings.groupBehavior": "Fookus ja otseteed"
 }

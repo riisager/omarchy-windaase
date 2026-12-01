@@ -95,5 +95,19 @@
   "display.revert": "Atšaukti",
   "display.applyError": "Nepavyko pritaikyti ekrano nustatymų.",
   "settings.floatingOnly": "Tik slankiojantys langai",
-  "settings.snapResize": "Snap Resize"
+  "settings.snapResize": "Snap Resize",
+  "settings.borderColor": "Lango rėmelio spalva",
+  "settings.borderColorTheme": "Tema",
+  "settings.borderColorOff": "Išjungta",
+  "settings.sectionPower": "Energija",
+  "settings.idleDim": "Pritemdyti ekraną neveiklumo metu",
+  "settings.idleDimOff": "Išjungta",
+  "settings.minValue": "%1 min.",
+  "settings.idleDimHint": "Prieš ekrano užsklandą pritemdo nešiojamojo kompiuterio ekraną, kad taupytų bateriją.",
+  "settings.navWindows": "Langai ir pritraukimas",
+  "settings.navAppearance": "Išvaizda",
+  "settings.navSystem": "Energija ir sistema",
+  "settings.groupWindowMode": "Langų režimas",
+  "settings.groupSnap": "Snap ir išdėstymai",
+  "settings.groupBehavior": "Fokusas ir spartieji klavišai"
 }

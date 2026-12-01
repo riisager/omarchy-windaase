@@ -15,6 +15,7 @@ from .common import (
     config_lock,
     omarchy_dir,
     state_omarchy_dir,
+    update_windaase_json,
     workspace_layouts_dir,
 )
 
@@ -255,6 +256,12 @@ def _refresh_workspaces_bar_and_toast(state_home=None, replace_toast=False):
         pass
 
 
+def _hyprctl_cmd(*args):
+    if os.environ.get("HYPRLAND_INSTANCE_SIGNATURE"):
+        return ["hyprctl", *args]
+    return ["hyprctl", "--instance", "0", *args]
+
+
 def cmd_hypr_set(args):
     no_reload = False
     pos_args = []
@@ -273,27 +280,17 @@ def cmd_hypr_set(args):
         raise ValueError(f"Expected 'true' or 'false', got: {raw_val}")
     val = raw_val == "true"
 
-    with config_lock():
-        path = os.path.join(omarchy_dir(), "windaase.json")
-        data = {}
-        if os.path.exists(path):
-            try:
-                with open(path, "r", encoding="utf-8") as handle:
-                    loaded = json.load(handle)
-                    if isinstance(loaded, dict):
-                        data = loaded
-            except (OSError, ValueError):
-                data = {}
-
+    def _apply(data):
         data[key] = val
-        atomic_write(path, json.dumps(data, indent=2) + "\n")
         if key == "floating_only" and val and not no_reload:
             sync_floating_workspace_layouts()
+
+    update_windaase_json(_apply)
 
     if not no_reload:
         try:
             subprocess.run(
-                ["hyprctl", "reload"],
+                _hyprctl_cmd("reload"),
                 check=False,
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
@@ -303,15 +300,101 @@ def cmd_hypr_set(args):
             pass
         if key == "floating_only" and val:
             _refresh_workspaces_bar_and_toast(replace_toast=False)
+            try:
+                dock_res = subprocess.run(
+                    ["omarchy", "plugin", "disable", "omarchy.dock"],
+                    check=False,
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                    timeout=5,
+                )
+                dock_ok = dock_res.returncode == 0
+            except (OSError, subprocess.TimeoutExpired):
+                dock_ok = False
+            if not dock_ok and disable_stock_dock():
+                try:
+                    subprocess.run(
+                        ["omarchy-shell", "-q", "shell", "reloadConfig"],
+                        check=False,
+                        stdout=subprocess.DEVNULL,
+                        stderr=subprocess.DEVNULL,
+                        timeout=5,
+                    )
+                except (OSError, subprocess.TimeoutExpired):
+                    pass
+
+
+def normalize_border_color(raw):
+    val = str(raw if raw is not None else "").strip().lower()
+    if val in ("", "theme", "default"):
+        return ""
+    if val in ("none", "off", "transparent"):
+        return "none"
+    match = re.fullmatch(r"#?([0-9a-f]{6})", val)
+    if match:
+        return f"#{match.group(1)}"
+    raise ValueError(f"Invalid border color: {raw!r} (expected 'theme', 'none', or #RRGGBB)")
+
+
+def cmd_border_color(args):
+    no_reload = False
+    pos_args = []
+    for arg in args:
+        if arg == "--no-reload":
+            no_reload = True
+        else:
+            pos_args.append(arg)
+
+    if len(pos_args) != 1:
+        raise ValueError("Expected <theme|none|#RRGGBB> [--no-reload]")
+    val = normalize_border_color(pos_args[0])
+
+    def _apply(data):
+        if val:
+            data["active_border_color"] = val
+        else:
+            data.pop("active_border_color", None)
+
+    update_windaase_json(_apply)
+
+    if not no_reload:
+        try:
+            if not val:
+                cmd = _hyprctl_cmd("reload")
+            else:
+                hypr_col = "rgba(00000000)" if val == "none" else f"rgb({val[1:]})"
+                lua_code = (
+                    f'hl.config({{ general = {{ col = {{ active_border = "{hypr_col}" }} }}, '
+                    f'group = {{ col = {{ border_active = "{hypr_col}" }} }} }})'
+                )
+                cmd = _hyprctl_cmd("eval", lua_code)
+            subprocess.run(
+                cmd,
+                check=False,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                timeout=5,
+            )
+        except (OSError, subprocess.TimeoutExpired):
+            pass
 
 
 def cmd_enforce_floating_workspace(args):
-    if len(args) > 1:
-        raise ValueError("Expected optional <workspace_id> for enforce-floating-workspace")
-    ws_id = args[0] if len(args) == 1 else None
+    no_toast = False
+    pos_args = []
+    for arg in args:
+        if arg == "--no-toast":
+            no_toast = True
+        elif arg.startswith("-"):
+            raise ValueError(f"Unexpected option for enforce-floating-workspace: {arg}")
+        else:
+            pos_args.append(arg)
+    if len(pos_args) > 1:
+        raise ValueError("Expected optional <workspace_id> [--no-toast] for enforce-floating-workspace")
+    ws_id = pos_args[0] if len(pos_args) == 1 else None
     with config_lock():
         res = sync_floating_workspace_layouts(ws_id=ws_id)
-    _refresh_workspaces_bar_and_toast(replace_toast=True)
+    _refresh_workspaces_bar_and_toast(replace_toast=not no_toast)
     sys.stdout.write(json.dumps(res, separators=(",", ":"), ensure_ascii=False) + "\n")
 
 
@@ -388,6 +471,47 @@ def cleanup_shell_json_on_uninstall(restore_stock=False, home_dir=None, plugin_i
         if changed:
             atomic_write(path, json.dumps(data, indent=2) + "\n")
         return changed
+
+
+def disable_stock_dock(home_dir=None):
+    with config_lock(home_dir=home_dir):
+        cfg_dir = omarchy_dir(home_dir=home_dir)
+        path = os.path.join(cfg_dir, "shell.json")
+        if os.path.islink(path):
+            raise ValueError(f"Refusing to follow symlink at {path}")
+
+        if os.path.exists(path):
+            try:
+                with open(path, "r", encoding="utf-8") as handle:
+                    data = json.load(handle)
+            except (OSError, ValueError):
+                return False
+            if not isinstance(data, dict):
+                return False
+        else:
+            os.makedirs(cfg_dir, exist_ok=True)
+            data = {}
+
+        disabled = data.get("disabledPlugins")
+        if not isinstance(disabled, list):
+            disabled = []
+        else:
+            disabled = list(disabled)
+
+        if "omarchy.dock" in disabled:
+            return False
+
+        disabled.append("omarchy.dock")
+        data["disabledPlugins"] = disabled
+        atomic_write(path, json.dumps(data, indent=2) + "\n")
+        return True
+
+
+def cmd_disable_stock_dock(args):
+    if args:
+        raise ValueError("disable-stock-dock takes no arguments")
+    changed = disable_stock_dock()
+    sys.stdout.write("updated\n" if changed else "unchanged\n")
 
 
 def cmd_uninstall_shell_cleanup(args):

@@ -67,9 +67,10 @@ BarWidget {
   property string menuKey: ""
   property Item menuAnchor: null
   property bool settingsOpen: false
-  property Item settingsAnchor: null
   property bool twoLineClock: false
   property var hyprSettings: TaskbarModel.defaultHyprSettings()
+  property string activeBorderColor: ""
+  property int idleDimMinutes: 0
   property bool companionInstalled: false
   property bool hasLocalInstaller: false
   property bool nautilusMenuInstalled: false
@@ -122,8 +123,8 @@ BarWidget {
     blockLoading: true
     printErrors: false
     onFileChanged: reload()
-    onLoaded: root.hyprSettings = TaskbarModel.parseHyprSettings(text())
-    onLoadFailed: root.hyprSettings = TaskbarModel.defaultHyprSettings()
+    onLoaded: root.applyHyprSettingsRaw(text())
+    onLoadFailed: root.applyHyprSettingsRaw("")
   }
 
   FileView {
@@ -190,6 +191,7 @@ BarWidget {
       }
       if (name === "configreloaded") {
         companionLuaFile.reload()
+        hyprSettingsFile.reload()
       }
       if (name === "urgent") {
         var activeAddr = ""
@@ -307,6 +309,12 @@ BarWidget {
     }
   }
 
+  function applyHyprSettingsRaw(rawJson) {
+    root.hyprSettings = TaskbarModel.parseHyprSettings(rawJson)
+    root.activeBorderColor = TaskbarModel.parseActiveBorderColor(rawJson)
+    root.idleDimMinutes = TaskbarModel.parseIdleDimMinutes(rawJson)
+  }
+
   function refreshNautilusMenuState() {
     nautilusMenuFile.reload()
   }
@@ -364,7 +372,7 @@ BarWidget {
     root.defaultPinnedList = TaskbarModel.extractPinnedList(defaultShellFile.text()) || []
     root.userPinnedList = TaskbarModel.extractPinnedList(userRaw)
     root.twoLineClock = TaskbarModel.isTwoLineClockFormat(userRaw)
-    root.hyprSettings = TaskbarModel.parseHyprSettings(hyprSettingsFile.text())
+    root.applyHyprSettingsRaw(hyprSettingsFile.text())
     root.companionInstalled = String(companionLuaFile.text() || "").length > 0
     root.hasLocalInstaller = String(localInstallerFile.text() || "").length > 0
     root.nautilusMenuInstalled = String(nautilusMenuFile.text() || "").indexOf(root.nautilusExtMarker) >= 0
@@ -702,12 +710,18 @@ BarWidget {
     root.pickerKey = ""
     root.pickerTriggerMode = "click"
     root.menuKey = ""
+    var peers = root.peerWidgets()
+    for (var i = 0; i < peers.length; i++) {
+      if (peers[i] && peers[i] !== root && peers[i].settingsOpen !== undefined) {
+        peers[i].settingsOpen = false
+      }
+    }
     companionLuaFile.reload()
+    hyprSettingsFile.reload()
     localInstallerFile.reload()
     nautilusMenuFile.reload()
-    root.settingsAnchor = slot || (root.showAppsButton ? appsSlot : root)
     root.settingsOpen = true
-    if (root.bar && root.settingsAnchor) root.bar.hideTooltip(root.settingsAnchor)
+    if (root.bar && slot) root.bar.hideTooltip(slot)
   }
 
   function toggleSettingsOnFocusedMonitor() {
@@ -719,7 +733,7 @@ BarWidget {
     if (root.settingsOpen) {
       root.closePopouts()
     } else {
-      root.openSettings(root.showAppsButton ? appsSlot : root)
+      root.openSettings(null)
     }
   }
 
@@ -910,23 +924,16 @@ BarWidget {
       root.openDisplaySettings()
     }
     onSettingsRequested: {
-      var anchor = root.menuAnchor || root
-      Qt.callLater(function() { if (root && !root._destroyed) root.openSettings(anchor) })
+      Qt.callLater(function() { if (root && !root._destroyed) root.openSettings(null) })
     }
-  }
-
-  QtObject {
-    id: settingsOwner
-    function close() { root.settingsOpen = false }
   }
 
   SettingsCard {
     id: settingsCard
 
-    anchorItem: root.settingsAnchor || (root.showAppsButton ? appsSlot : root)
-    owner: settingsOwner
     bar: root.bar
     open: root.settingsOpen
+    onCloseRequested: root.settingsOpen = false
     strings: strings
     barSize: root.barSize
     iconSize: root.iconSize
@@ -935,53 +942,46 @@ BarWidget {
     showAppsButton: root.showAppsButton
     twoLineClock: root.twoLineClock
     hyprSettings: root.hyprSettings
+    activeBorderColor: root.activeBorderColor
+    idleDimMinutes: root.idleDimMinutes
     companionInstalled: root.companionInstalled
     companionInstallCmd: root.companionInstallCmd
     nautilusMenuInstalled: root.nautilusMenuInstalled
 
-    onBarHeightRequested: function(px) {
-      root.runConfigHelper(["bar-height", String(px)])
-    }
-    onIconSizeRequested: function(px) {
-      root.updateWidgetSettings({ iconSize: px > 0 ? px : 0 })
-    }
-    onBarPositionRequested: function(pos) {
-      if (pos === "top" || pos === "bottom") {
-        Util.execArgv(["omarchy", "bar", "position", pos])
-      }
-    }
-    onWindowFilterRequested: function(scope) {
-      root.updateWidgetSettings({ windowFilter: TaskbarModel.normalizeWindowFilter(scope) })
-    }
+    onBarHeightRequested: function(px) { root.runConfigHelper(["bar-height", String(px)]) }
+    onIconSizeRequested: function(px) { root.updateWidgetSettings({ iconSize: px > 0 ? px : 0 }) }
+    onBarPositionRequested: function(pos) { if (pos === "top" || pos === "bottom") Util.execArgv(["omarchy", "bar", "position", pos]) }
+    onWindowFilterRequested: function(scope) { root.updateWidgetSettings({ windowFilter: TaskbarModel.normalizeWindowFilter(scope) }) }
     onTwoLineClockToggled: function(enabled) {
       root.twoLineClock = enabled
       root.runConfigHelper(["two-line-clock", enabled ? "on" : "off"])
     }
-    onShowAppsButtonToggled: function(enabled) {
-      if (!enabled && root.settingsAnchor === appsSlot) {
-        root.settingsAnchor = root
-      }
-      root.updateWidgetSettings({ showAppsButton: enabled })
-    }
+    onShowAppsButtonToggled: function(enabled) { root.updateWidgetSettings({ showAppsButton: enabled }) }
     onHyprOptionToggled: function(key, enabled) {
       var next = TaskbarModel.parseHyprSettings(JSON.stringify(root.hyprSettings))
       next[key] = enabled
       root.hyprSettings = next
       root.runConfigHelper(["hypr-set", key, enabled ? "true" : "false"])
     }
-    onCopyInstallCommandRequested: {
-      Util.execArgv(["wl-copy", "--", root.companionInstallCmd])
+    onActiveBorderColorRequested: function(colorValue) {
+      var norm = TaskbarModel.normalizeBorderColor(colorValue)
+      if (norm === null) return
+      root.activeBorderColor = norm
+      root.runConfigHelper(["border-color", norm || "theme"])
     }
+    onIdleDimMinutesRequested: function(minutes) {
+      var norm = TaskbarModel.normalizeIdleDimMinutes(minutes)
+      root.idleDimMinutes = norm
+      root.runConfigHelper(["idle-dim-minutes", String(norm)])
+      Commons.IpcRegistry.call("riisager.windaase", "setIdleDimMinutes", [norm])
+    }
+    onCopyInstallCommandRequested: Util.execArgv(["wl-copy", "--", root.companionInstallCmd])
     onNautilusMenuToggled: function(enabled) {
       if (!root.configScriptPath || nautilusMenuProc.running) return
       nautilusMenuProc.command = ["python3", root.configScriptPath, "nautilus-menu", enabled ? "on" : "off"]
       nautilusMenuProc.running = true
     }
-    onRestartFilesRequested: {
-      Util.execArgv(["nautilus", "-q"])
-    }
-    onDisplaySetupRequested: {
-      root.openDisplaySettings()
-    }
+    onRestartFilesRequested: Util.execArgv(["nautilus", "-q"])
+    onDisplaySetupRequested: root.openDisplaySettings()
   }
 }

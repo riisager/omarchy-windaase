@@ -95,5 +95,19 @@
   "display.revert": "Revert",
   "display.applyError": "Could not apply display settings.",
   "settings.floatingOnly": "Floating windows only",
-  "settings.snapResize": "Snap Resize"
+  "settings.snapResize": "Snap Resize",
+  "settings.borderColor": "Window border color",
+  "settings.borderColorTheme": "Theme",
+  "settings.borderColorOff": "Off",
+  "settings.sectionPower": "Power",
+  "settings.idleDim": "Dim screen when idle",
+  "settings.idleDimOff": "Off",
+  "settings.minValue": "%1 min",
+  "settings.idleDimHint": "Dims laptop screen before screensaver to save battery.",
+  "settings.navWindows": "Windows & Snap",
+  "settings.navAppearance": "Appearance",
+  "settings.navSystem": "Power & System",
+  "settings.groupWindowMode": "Window mode",
+  "settings.groupSnap": "Snap & Layouts",
+  "settings.groupBehavior": "Focus & Shortcuts"
 }

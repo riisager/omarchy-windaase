@@ -95,5 +95,19 @@
   "display.revert": "Ibalik",
   "display.applyError": "Hindi mailapat ang mga setting ng display.",
   "settings.floatingOnly": "Mga lumulutang na window lang",
-  "settings.snapResize": "Snap Resize"
+  "settings.snapResize": "Snap Resize",
+  "settings.borderColor": "Kulay ng border ng window",
+  "settings.borderColorTheme": "Tema",
+  "settings.borderColorOff": "Naka-off",
+  "settings.sectionPower": "Kuryente",
+  "settings.idleDim": "Padilimin ang screen kapag idle",
+  "settings.idleDimOff": "Naka-off",
+  "settings.minValue": "%1 min",
+  "settings.idleDimHint": "Binabawasan ang liwanag ng screen ng laptop bago ang screensaver upang makatipid sa baterya.",
+  "settings.navWindows": "Mga Window at Snap",
+  "settings.navAppearance": "Hitsura",
+  "settings.navSystem": "Kuryente at Sistema",
+  "settings.groupWindowMode": "Mode ng window",
+  "settings.groupSnap": "Snap at mga Layout",
+  "settings.groupBehavior": "Focus at mga Shortcut"
 }

@@ -742,15 +742,38 @@ function run() {
 
   const en = JSON.parse(fs.readFileSync(path.join(i18nDir, "en.json"), "utf8"));
   const enKeys = Object.keys(en).sort();
-  assert.strictEqual(enKeys.length, 97, "Expected 97 keys in en.json");
+  assert.strictEqual(enKeys.length, 111, "Expected 111 keys in en.json");
   assert.strictEqual(en["settings.snapResize"], "Snap Resize");
+  assert.strictEqual(en["settings.borderColor"], "Window border color");
+  assert.strictEqual(en["settings.idleDim"], "Dim screen when idle");
+  assert.strictEqual(en["settings.navWindows"], "Windows & Snap");
   assert.ok(
     TaskbarModel.HYPR_SETTINGS_TOGGLES.some((t) => t.key === "snap_resize" && t.labelKey === "settings.snapResize"),
     "HYPR_SETTINGS_TOGGLES must expose snap_resize"
   );
 
+  const groupedKeys = [
+    ...TaskbarModel.hyprSettingsForGroup("mode"),
+    ...TaskbarModel.hyprSettingsForGroup("snap"),
+    ...TaskbarModel.hyprSettingsForGroup("behavior"),
+  ].map((t) => t.key);
+  assert.strictEqual(groupedKeys.length, TaskbarModel.HYPR_OPTION_KEYS.length);
+  assert.deepStrictEqual([...new Set(groupedKeys)].sort(), [...TaskbarModel.HYPR_OPTION_KEYS].sort());
+
   assert.strictEqual(TaskbarModel.defaultHyprSettings().floating_only, false);
   assert.strictEqual(TaskbarModel.parseHyprSettings('{"floating_only":true}').floating_only, true);
+
+  assert.strictEqual(TaskbarModel.normalizeIdleDimMinutes(0), 0);
+  assert.strictEqual(TaskbarModel.normalizeIdleDimMinutes(-5), 0);
+  assert.strictEqual(TaskbarModel.normalizeIdleDimMinutes(""), 0);
+  assert.strictEqual(TaskbarModel.normalizeIdleDimMinutes("abc"), 0);
+  assert.strictEqual(TaskbarModel.normalizeIdleDimMinutes(1), 1);
+  assert.strictEqual(TaskbarModel.normalizeIdleDimMinutes(15), 15);
+  assert.strictEqual(TaskbarModel.normalizeIdleDimMinutes(99), 60);
+  assert.strictEqual(TaskbarModel.parseIdleDimMinutes(""), 0);
+  assert.strictEqual(TaskbarModel.parseIdleDimMinutes("{}"), 0);
+  assert.strictEqual(TaskbarModel.parseIdleDimMinutes('{"idle_dim_minutes":5}'), 5);
+  assert.strictEqual(TaskbarModel.parseIdleDimMinutes('{"idle_dim_minutes":120}'), 60);
 
   const placeholders = (str) => [...(str.match(/%[12]/g) || [])].sort();
 
@@ -850,6 +873,20 @@ function run() {
   );
   assert.strictEqual(probeMerged.changed, true);
   assert.strictEqual(probeMerged.merged["0x55"].dir, "Profile 1");
+
+  // Border color normalization & JSON parsing
+  assert.strictEqual(TaskbarModel.ACTIVE_BORDER_PRESETS.length, 10);
+  assert.strictEqual(TaskbarModel.normalizeBorderColor("#7AA2F7"), "#7aa2f7");
+  assert.strictEqual(TaskbarModel.normalizeBorderColor("22c55e"), "#22c55e");
+  assert.strictEqual(TaskbarModel.normalizeBorderColor("theme"), "");
+  assert.strictEqual(TaskbarModel.normalizeBorderColor(""), "");
+  assert.strictEqual(TaskbarModel.normalizeBorderColor("NONE"), "none");
+  assert.strictEqual(TaskbarModel.normalizeBorderColor("red"), null);
+  assert.strictEqual(TaskbarModel.normalizeBorderColor("#123"), null);
+  assert.strictEqual(TaskbarModel.parseActiveBorderColor('{"active_border_color":"#ABCDEF"}'), "#abcdef");
+  assert.strictEqual(TaskbarModel.parseActiveBorderColor('{"active_border_color":"none"}'), "none");
+  assert.strictEqual(TaskbarModel.parseActiveBorderColor('{"active_border_color":"bad"}'), "");
+  assert.strictEqual(TaskbarModel.parseActiveBorderColor("{broken"), "");
 
   console.log("ALL TASKBAR MODEL & I18N TESTS PASSED");
 }

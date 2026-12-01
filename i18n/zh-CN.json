@@ -95,5 +95,19 @@
   "display.revert": "还原",
   "display.applyError": "无法应用显示设置。",
   "settings.floatingOnly": "仅限浮动窗口",
-  "settings.snapResize": "Snap Resize"
+  "settings.snapResize": "Snap Resize",
+  "settings.borderColor": "窗口边框颜色",
+  "settings.borderColorTheme": "主题",
+  "settings.borderColorOff": "关闭",
+  "settings.sectionPower": "电源",
+  "settings.idleDim": "空闲时降低屏幕亮度",
+  "settings.idleDimOff": "关闭",
+  "settings.minValue": "%1 分钟",
+  "settings.idleDimHint": "在屏幕保护程序前调暗笔记本屏幕以节省电量。",
+  "settings.navWindows": "窗口与贴靠",
+  "settings.navAppearance": "外观",
+  "settings.navSystem": "电源与系统",
+  "settings.groupWindowMode": "窗口模式",
+  "settings.groupSnap": "贴靠与布局",
+  "settings.groupBehavior": "焦点与快捷键"
 }

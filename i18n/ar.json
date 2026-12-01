@@ -95,5 +95,19 @@
   "display.revert": "تراجع",
   "display.applyError": "تعذر تطبيق إعدادات الشاشة.",
   "settings.floatingOnly": "نوافذ عائمة فقط",
-  "settings.snapResize": "Snap Resize"
+  "settings.snapResize": "Snap Resize",
+  "settings.borderColor": "لون حدود النافذة",
+  "settings.borderColorTheme": "السمة",
+  "settings.borderColorOff": "إيقاف",
+  "settings.sectionPower": "الطاقة",
+  "settings.idleDim": "تعتيم الشاشة عند الخمول",
+  "settings.idleDimOff": "إيقاف",
+  "settings.minValue": "%1 د",
+  "settings.idleDimHint": "يخفّض سطوع شاشة المحمول قبل شاشة التوقف لتوفير البطارية.",
+  "settings.navWindows": "النوافذ والمحاذاة",
+  "settings.navAppearance": "المظهر",
+  "settings.navSystem": "الطاقة والنظام",
+  "settings.groupWindowMode": "وضع النوافذ",
+  "settings.groupSnap": "المحاذاة والتخطيطات",
+  "settings.groupBehavior": "التركيز والاختصارات"
 }

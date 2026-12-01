@@ -396,18 +396,26 @@ function resolveIconSize(slotSize, configuredIconSize, minSize) {
 }
 
 var HYPR_SETTINGS_TOGGLES = [
-  { key: "floating_only", labelKey: "settings.floatingOnly" },
-  { key: "snap_layouts", labelKey: "settings.snapLayouts" },
-  { key: "snap_assist", labelKey: "settings.snapAssist" },
-  { key: "snap_resize", labelKey: "settings.snapResize" },
-  { key: "aero_snap", labelKey: "settings.aeroSnap" },
-  { key: "hover_scroll", labelKey: "settings.hoverScroll" },
-  { key: "soft_maximize", labelKey: "settings.softMaximize" },
-  { key: "auto_raise", labelKey: "settings.autoRaise" },
-  { key: "shortcuts", labelKey: "settings.shortcuts" },
-  { key: "alt_tab", labelKey: "settings.altTab" },
-  { key: "ultrawide_layout", labelKey: "settings.ultrawideLayout" }
+  { key: "floating_only", labelKey: "settings.floatingOnly", group: "mode" },
+  { key: "snap_layouts", labelKey: "settings.snapLayouts", group: "snap" },
+  { key: "snap_assist", labelKey: "settings.snapAssist", group: "snap" },
+  { key: "snap_resize", labelKey: "settings.snapResize", group: "snap" },
+  { key: "aero_snap", labelKey: "settings.aeroSnap", group: "snap" },
+  { key: "ultrawide_layout", labelKey: "settings.ultrawideLayout", group: "snap" },
+  { key: "alt_tab", labelKey: "settings.altTab", group: "behavior" },
+  { key: "hover_scroll", labelKey: "settings.hoverScroll", group: "behavior" },
+  { key: "soft_maximize", labelKey: "settings.softMaximize", group: "behavior" },
+  { key: "auto_raise", labelKey: "settings.autoRaise", group: "behavior" },
+  { key: "shortcuts", labelKey: "settings.shortcuts", group: "behavior" }
 ]
+
+function hyprSettingsForGroup(group) {
+  var out = []
+  for (var i = 0; i < HYPR_SETTINGS_TOGGLES.length; i++) {
+    if (HYPR_SETTINGS_TOGGLES[i].group === group) out.push(HYPR_SETTINGS_TOGGLES[i])
+  }
+  return out
+}
 
 var HYPR_OPTION_KEYS = [
   "snap_layouts",
@@ -453,6 +461,56 @@ function parseHyprSettings(rawJson) {
     }
   } catch (e) {}
   return out
+}
+
+var ACTIVE_BORDER_PRESETS = [
+  "#3b82f6",
+  "#06b6d4",
+  "#22c55e",
+  "#eab308",
+  "#f97316",
+  "#ef4444",
+  "#ec4899",
+  "#a855f7",
+  "#e2e8f0",
+  "#64748b"
+]
+
+function normalizeBorderColor(raw) {
+  var val = String(raw === undefined || raw === null ? "" : raw).trim().toLowerCase()
+  if (val === "" || val === "theme" || val === "default") return ""
+  if (val === "none" || val === "off" || val === "transparent") return "none"
+  var m = /^#?([0-9a-f]{6})$/.exec(val)
+  return m ? ("#" + m[1]) : null
+}
+
+function parseActiveBorderColor(rawJson) {
+  try {
+    var parsed = JSON.parse(String(rawJson || ""))
+    if (parsed && typeof parsed === "object" && !isArrayLike(parsed)) {
+      var norm = normalizeBorderColor(parsed.active_border_color)
+      return norm === null ? "" : norm
+    }
+  } catch (e) {}
+  return ""
+}
+
+var IDLE_DIM_PRESETS = [0, 1, 2, 5, 10]
+
+function normalizeIdleDimMinutes(raw) {
+  var n = Number(raw)
+  if (!isFinite(n) || n <= 0) return 0
+  return Math.min(60, Math.round(n))
+}
+
+function parseIdleDimMinutes(rawJson) {
+  try {
+    var parsed = JSON.parse(String(rawJson || ""))
+    if (parsed && typeof parsed === "object" && !isArrayLike(parsed)) {
+      return normalizeIdleDimMinutes(parsed.idle_dim_minutes)
+    }
+  } catch (e) {}
+  return 0
 }
 
 function buildUpdatedWidgetEntry(currentSettings, moduleName, patch) {
@@ -690,9 +748,16 @@ if (typeof module !== "undefined") {
     sanitizePlainLabel: sanitizePlainLabel,
     resolveIconSize: resolveIconSize,
     HYPR_SETTINGS_TOGGLES: HYPR_SETTINGS_TOGGLES,
+    hyprSettingsForGroup: hyprSettingsForGroup,
     HYPR_OPTION_KEYS: HYPR_OPTION_KEYS,
     defaultHyprSettings: defaultHyprSettings,
     parseHyprSettings: parseHyprSettings,
+    ACTIVE_BORDER_PRESETS: ACTIVE_BORDER_PRESETS,
+    normalizeBorderColor: normalizeBorderColor,
+    parseActiveBorderColor: parseActiveBorderColor,
+    IDLE_DIM_PRESETS: IDLE_DIM_PRESETS,
+    normalizeIdleDimMinutes: normalizeIdleDimMinutes,
+    parseIdleDimMinutes: parseIdleDimMinutes,
     buildUpdatedWidgetEntry: buildUpdatedWidgetEntry,
     isAppUncombined: isAppUncombined,
     toggleUncombineApp: toggleUncombineApp,

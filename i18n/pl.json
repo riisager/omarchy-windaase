@@ -95,5 +95,19 @@
   "display.revert": "Przywróć",
   "display.applyError": "Nie można zastosować ustawień wyświetlania.",
   "settings.floatingOnly": "Tylko okna pływające",
-  "settings.snapResize": "Snap Resize"
+  "settings.snapResize": "Snap Resize",
+  "settings.borderColor": "Kolor ramki okna",
+  "settings.borderColorTheme": "Motyw",
+  "settings.borderColorOff": "Wył.",
+  "settings.sectionPower": "Zasilanie",
+  "settings.idleDim": "Przyciemnij ekran przy bezczynności",
+  "settings.idleDimOff": "Wył.",
+  "settings.minValue": "%1 min",
+  "settings.idleDimHint": "Przyciemnia ekran laptopa przed wygaszaczem ekranu, aby oszczędzać baterię.",
+  "settings.navWindows": "Okna i Snap",
+  "settings.navAppearance": "Wygląd",
+  "settings.navSystem": "Zasilanie i system",
+  "settings.groupWindowMode": "Tryb okien",
+  "settings.groupSnap": "Snap i układy",
+  "settings.groupBehavior": "Fokus i skróty"
 }

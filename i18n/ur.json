@@ -95,5 +95,19 @@
   "display.revert": "واپس لیں",
   "display.applyError": "ڈسپلے کی ترتیبات لاگو نہیں ہو سکیں۔",
   "settings.floatingOnly": "صرف تیرتی ہوئی ونڈوز",
-  "settings.snapResize": "Snap Resize"
+  "settings.snapResize": "Snap Resize",
+  "settings.borderColor": "ونڈو بارڈر کا رنگ",
+  "settings.borderColorTheme": "تھیم",
+  "settings.borderColorOff": "بند",
+  "settings.sectionPower": "توانائی",
+  "settings.idleDim": "غیر فعال ہونے پر اسکرین مدھم کریں",
+  "settings.idleDimOff": "بند",
+  "settings.minValue": "%1 منٹ",
+  "settings.idleDimHint": "بیٹری بچانے کے لیے اسکرین سیور سے پہلے لیپ ٹاپ اسکرین کی روشنی کم کرتا ہے۔",
+  "settings.navWindows": "ونڈوز اور اسنیپ",
+  "settings.navAppearance": "ظاہری شکل",
+  "settings.navSystem": "توانائی اور سسٹم",
+  "settings.groupWindowMode": "ونڈو موڈ",
+  "settings.groupSnap": "اسنیپ اور لے آؤٹس",
+  "settings.groupBehavior": "فوکس اور شارٹ کٹس"
 }

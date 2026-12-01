@@ -332,6 +332,7 @@ local function tick(expected_token)
     return
   end
 
+  local interactive_resizing = false
   if prev_sample and prev_sample.addr == cur.address then
     local same_size = math.abs(cur.size.x - prev_sample.w) <= 2 and math.abs(cur.size.y - prev_sample.h) <= 2
     local dwx = cur.at.x - prev_sample.x
@@ -366,16 +367,21 @@ local function tick(expected_token)
       return
     end
 
-    local geom_changed = cur.at.x ~= prev_sample.x
-      or cur.at.y ~= prev_sample.y
-      or cur.size.x ~= prev_sample.w
-      or cur.size.y ~= prev_sample.h
-    if geom_changed and not geometry.is_interactive_edge_resize(prev_sample, cur, c) then
-      if snap.contain_window(cur, prev_sample) then
-        runtime.timer(function() tick(expected_token) end, { type = "oneshot", timeout = 80 })
-        return
+    interactive_resizing = geometry.is_interactive_edge_resize(prev_sample, cur, c)
+    if interactive_resizing then
+      local cur_mon = cur.monitor or hl.get_active_monitor()
+      local cur_area = cur_mon and geometry.get_work_area(cur_mon, gap_out, gap_in)
+      local border, titlebar = geometry.get_window_frame_insets(cur)
+      local outer = geometry.window_outer_rect(cur, border, titlebar)
+      if cur_area and outer and geometry.rect_overflows_area(outer, cur_area, 4) then
+        snap.mark_user_overflow(cur.address, true)
       end
     end
+  end
+
+  if not interactive_resizing and snap.contain_window(cur) then
+    runtime.timer(function() tick(expected_token) end, { type = "oneshot", timeout = 80 })
+    return
   end
 
   snap.record_normal_geom(cur)

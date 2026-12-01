@@ -95,5 +95,19 @@
   "display.revert": "되돌리기",
   "display.applyError": "디스플레이 설정을 적용할 수 없습니다.",
   "settings.floatingOnly": "플로팅 창만 사용",
-  "settings.snapResize": "Snap Resize"
+  "settings.snapResize": "Snap Resize",
+  "settings.borderColor": "창 테두리 색상",
+  "settings.borderColorTheme": "테마",
+  "settings.borderColorOff": "끄기",
+  "settings.sectionPower": "전원",
+  "settings.idleDim": "유휴 시 화면 어둡게",
+  "settings.idleDimOff": "끄기",
+  "settings.minValue": "%1분",
+  "settings.idleDimHint": "배터리를 절약하기 위해 화면 보호기 전에 노트북 화면을 어둡게 합니다.",
+  "settings.navWindows": "창 및 스냅",
+  "settings.navAppearance": "모양",
+  "settings.navSystem": "전원 및 시스템",
+  "settings.groupWindowMode": "창 모드",
+  "settings.groupSnap": "스냅 및 레이아웃",
+  "settings.groupBehavior": "포커스 및 단축키"
 }

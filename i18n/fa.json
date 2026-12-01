@@ -95,5 +95,19 @@
   "display.revert": "بازگردانی",
   "display.applyError": "اعمال تنظیمات نمایشگر ممکن نشد.",
   "settings.floatingOnly": "فقط پنجره‌های شناور",
-  "settings.snapResize": "Snap Resize"
+  "settings.snapResize": "Snap Resize",
+  "settings.borderColor": "رنگ حاشیه پنجره",
+  "settings.borderColorTheme": "پوسته",
+  "settings.borderColorOff": "خاموش",
+  "settings.sectionPower": "انرژی",
+  "settings.idleDim": "کم‌نور کردن صفحه هنگام بیکاری",
+  "settings.idleDimOff": "خاموش",
+  "settings.minValue": "%1 د",
+  "settings.idleDimHint": "روشنایی صفحه لپ‌تاپ را پیش از محافظ صفحه برای صرفه‌جویی در باتری کم می‌کند.",
+  "settings.navWindows": "پنجره‌ها و چسباندن",
+  "settings.navAppearance": "ظاهر",
+  "settings.navSystem": "انرژی و سیستم",
+  "settings.groupWindowMode": "حالت پنجره",
+  "settings.groupSnap": "Snap و چیدمان‌ها",
+  "settings.groupBehavior": "تمرکز و میان‌برها"
 }

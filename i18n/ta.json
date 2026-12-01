@@ -95,5 +95,19 @@
   "display.revert": "மீளப்பெறு",
   "display.applyError": "திரை அமைப்புகளைப் பயன்படுத்த முடியவில்லை.",
   "settings.floatingOnly": "மிதக்கும் சாளரங்கள் மட்டும்",
-  "settings.snapResize": "Snap Resize"
+  "settings.snapResize": "Snap Resize",
+  "settings.borderColor": "சாளர ஓர நிறம்",
+  "settings.borderColorTheme": "தீம்",
+  "settings.borderColorOff": "நிறுத்து",
+  "settings.sectionPower": "மின்சாரம்",
+  "settings.idleDim": "செயலற்ற நிலையில் திரையை மங்கலாக்கு",
+  "settings.idleDimOff": "முடக்கம்",
+  "settings.minValue": "%1 நி",
+  "settings.idleDimHint": "மின்கலத்தை சேமிக்க ஸ்கிரீன்சேவருக்கு முன் மடிக்கணினி திரையை மங்கலாக்கும்.",
+  "settings.navWindows": "சாளரங்கள் & Snap",
+  "settings.navAppearance": "தோற்றம்",
+  "settings.navSystem": "மின்சாரம் & கணினி",
+  "settings.groupWindowMode": "சாளரப் பயன்முறை",
+  "settings.groupSnap": "Snap & அமைப்புகள்",
+  "settings.groupBehavior": "கவனம் & குறுக்குவழிகள்"
 }

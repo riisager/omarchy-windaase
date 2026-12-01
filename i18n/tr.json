@@ -95,5 +95,19 @@
   "display.revert": "Geri al",
   "display.applyError": "Ekran ayarları uygulanamadı.",
   "settings.floatingOnly": "Yalnızca yüzen pencereler",
-  "settings.snapResize": "Snap Resize"
+  "settings.snapResize": "Snap Resize",
+  "settings.borderColor": "Pencere kenarlık rengi",
+  "settings.borderColorTheme": "Tema",
+  "settings.borderColorOff": "Kapalı",
+  "settings.sectionPower": "Güç",
+  "settings.idleDim": "Boştayken ekranı karart",
+  "settings.idleDimOff": "Kapalı",
+  "settings.minValue": "%1 dk",
+  "settings.idleDimHint": "Pilden tasarruf etmek için ekran koruyucudan önce dizüstü ekranını karartır.",
+  "settings.navWindows": "Pencereler ve Snap",
+  "settings.navAppearance": "Görünüm",
+  "settings.navSystem": "Güç ve Sistem",
+  "settings.groupWindowMode": "Pencere modu",
+  "settings.groupSnap": "Snap ve Düzenler",
+  "settings.groupBehavior": "Odak ve Kısayollar"
 }

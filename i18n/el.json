@@ -95,5 +95,19 @@
   "display.revert": "Επαναφορά",
   "display.applyError": "Δεν ήταν δυνατή η εφαρμογή των ρυθμίσεων οθόνης.",
   "settings.floatingOnly": "Μόνο αιωρούμενα παράθυρα",
-  "settings.snapResize": "Snap Resize"
+  "settings.snapResize": "Snap Resize",
+  "settings.borderColor": "Χρώμα πλαισίου",
+  "settings.borderColorTheme": "Θέμα",
+  "settings.borderColorOff": "Ανενεργό",
+  "settings.sectionPower": "Ενέργεια",
+  "settings.idleDim": "Μείωση φωτεινότητας σε αδράνεια",
+  "settings.idleDimOff": "Ανενεργό",
+  "settings.minValue": "%1 λ",
+  "settings.idleDimHint": "Χαμηλώνει τη φωτεινότητα πριν την προφύλαξη οθόνης για εξοικονόμηση μπαταρίας.",
+  "settings.navWindows": "Παράθυρα & Snap",
+  "settings.navAppearance": "Εμφάνιση",
+  "settings.navSystem": "Ενέργεια & Σύστημα",
+  "settings.groupWindowMode": "Λειτουργία παραθύρων",
+  "settings.groupSnap": "Snap & Διατάξεις",
+  "settings.groupBehavior": "Εστίαση & Συντομεύσεις"
 }

@@ -95,5 +95,19 @@
   "display.revert": "Gendan",
   "display.applyError": "Kunne ikke anvende skærmindstillinger.",
   "settings.floatingOnly": "Kun flydende vinduer",
-  "settings.snapResize": "Snap Resize"
+  "settings.snapResize": "Snap Resize",
+  "settings.borderColor": "Rammefarve på vinduer",
+  "settings.borderColorTheme": "Tema",
+  "settings.borderColorOff": "Fra",
+  "settings.sectionPower": "Strøm",
+  "settings.idleDim": "Dæmp skærm ved inaktivitet",
+  "settings.idleDimOff": "Fra",
+  "settings.minValue": "%1 min",
+  "settings.idleDimHint": "Dæmper bærbar-skærmen før pauseskærm for at spare strøm.",
+  "settings.navWindows": "Vinduer & Snap",
+  "settings.navAppearance": "Udseende",
+  "settings.navSystem": "Strøm & System",
+  "settings.groupWindowMode": "Vinduestilstand",
+  "settings.groupSnap": "Snap & Layouts",
+  "settings.groupBehavior": "Fokus & Genveje"
 }

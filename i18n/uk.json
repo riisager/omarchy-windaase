@@ -95,5 +95,19 @@
   "display.revert": "Скасувати",
   "display.applyError": "Не вдалося застосувати налаштування дисплея.",
   "settings.floatingOnly": "Лише плаваючі вікна",
-  "settings.snapResize": "Snap Resize"
+  "settings.snapResize": "Snap Resize",
+  "settings.borderColor": "Колір рамки вікна",
+  "settings.borderColorTheme": "Тема",
+  "settings.borderColorOff": "Вимк.",
+  "settings.sectionPower": "Живлення",
+  "settings.idleDim": "Зменшувати яскравість при простої",
+  "settings.idleDimOff": "Вимк.",
+  "settings.minValue": "%1 хв",
+  "settings.idleDimHint": "Зменшує яскравість екрана ноутбука перед заставкою для економії заряду.",
+  "settings.navWindows": "Вікна та прив'язка",
+  "settings.navAppearance": "Вигляд",
+  "settings.navSystem": "Живлення та система",
+  "settings.groupWindowMode": "Режим вікон",
+  "settings.groupSnap": "Snap і макети",
+  "settings.groupBehavior": "Фокус і гарячі клавіші"
 }

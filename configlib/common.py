@@ -2,6 +2,7 @@
 
 import contextlib
 import fcntl
+import json
 import os
 import tempfile
 
@@ -77,3 +78,24 @@ def config_lock(home_dir=None):
             fcntl.flock(fd, fcntl.LOCK_UN)
         finally:
             os.close(fd)
+
+
+def update_windaase_json(mutator, home_dir=None):
+    with config_lock(home_dir=home_dir):
+        path = os.path.join(omarchy_dir(home_dir=home_dir), "windaase.json")
+        if os.path.islink(path):
+            raise ValueError(f"Refusing to follow symlink at {path}")
+
+        data = {}
+        if os.path.exists(path):
+            try:
+                with open(path, "r", encoding="utf-8") as handle:
+                    loaded = json.load(handle)
+                if isinstance(loaded, dict):
+                    data = loaded
+            except (OSError, ValueError):
+                data = {}
+
+        mutator(data)
+        atomic_write(path, json.dumps(data, indent=2) + "\n")
+        return data

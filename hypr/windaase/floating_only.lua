@@ -26,10 +26,21 @@ local function helper_script_path()
   return path
 end
 
-local function schedule_sync_workspace_state(ws_id)
+local function read_file(path)
+  local f = io.open(path, "r")
+  if not f then
+    return nil
+  end
+  local content = f:read("*a")
+  f:close()
+  return content
+end
+
+local function schedule_sync_workspace_state(ws_id, no_toast)
   sync_seq = sync_seq + 1
   local seq = sync_seq
   local target_ws = ws_id ~= nil and tostring(ws_id) or nil
+  local suppress_toast = no_toast == true
   runtime.timer(function()
     if not enabled or seq ~= sync_seq then
       return
@@ -42,8 +53,62 @@ local function schedule_sync_workspace_state(ws_id)
     if target_ws and target_ws:match("^[1-9][0-9]*$") then
       cmd = cmd .. " " .. runtime.shell_quote(target_ws)
     end
+    if suppress_toast then
+      cmd = cmd .. " --no-toast"
+    end
     hl.exec_cmd(cmd)
   end, { type = "oneshot", timeout = 150 })
+end
+
+function M.workspace_layouts_need_sync(state_home_override, workspaces_override, active_override)
+  local state_home = state_home_override
+  if type(state_home) ~= "string" or state_home == "" then
+    state_home = os.getenv("XDG_STATE_HOME")
+  end
+  if type(state_home) ~= "string" or state_home == "" then
+    local home = os.getenv("HOME") or ""
+    if home == "" then
+      return false
+    end
+    state_home = home .. "/.local/state"
+  end
+
+  local layouts_dir = state_home .. "/omarchy/workspace-layouts"
+  local default_text = read_file(layouts_dir .. "/default.lua")
+  if not default_text or not default_text:find('default = "floating"', 1, true) then
+    return true
+  end
+
+  local checked = {}
+  local function check_ws(ws)
+    local n = tonumber(ws and ws.id)
+    if not n or n < 1 or checked[n] then
+      return false
+    end
+    checked[n] = true
+    local text = read_file(layouts_dir .. "/" .. tostring(math.floor(n)) .. ".lua")
+    return text ~= nil and not text:find('mode = "floating"', 1, true)
+  end
+
+  local workspaces = workspaces_override
+  if workspaces == nil and type(hl) == "table" and type(hl.get_workspaces) == "function" then
+    workspaces = hl.get_workspaces()
+  end
+  for _, ws in ipairs(workspaces or {}) do
+    if check_ws(ws) then
+      return true
+    end
+  end
+
+  local active = active_override
+  if active == nil and workspaces_override == nil and type(hl) == "table" and type(hl.get_active_workspace) == "function" then
+    active = hl.get_active_workspace()
+  end
+  if check_ws(active) then
+    return true
+  end
+
+  return false
 end
 
 local function ensure_workspace_floating(ws_id)
@@ -55,7 +120,13 @@ local function ensure_workspace_floating(ws_id)
 end
 
 local function install_workspace_mode_guard()
-  if type(o) ~= "table" or type(o.workspace_mode) ~= "function" then
+  if type(o) ~= "table" then
+    return
+  end
+  if type(o.workspace_mode) ~= "function" then
+    pcall(require, "default.hypr.workspace-modes")
+  end
+  if type(o.workspace_mode) ~= "function" then
     return
   end
   if orig_workspace_mode == nil then
@@ -101,6 +172,12 @@ function M.setup(opts)
       for _, ws in ipairs(hl.get_workspaces() or {}) do
         ensure_workspace_floating(ws and ws.id)
       end
+      local active = hl.get_active_workspace and hl.get_active_workspace() or nil
+      ensure_workspace_floating(active and active.id)
+    end
+
+    if M.workspace_layouts_need_sync() then
+      schedule_sync_workspace_state(nil, true)
     end
 
     if not hooks_registered then

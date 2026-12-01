@@ -95,5 +95,19 @@
   "display.revert": "Reverteix",
   "display.applyError": "No s'han pogut aplicar els paràmetres de pantalla.",
   "settings.floatingOnly": "Només finestres flotants",
-  "settings.snapResize": "Snap Resize"
+  "settings.snapResize": "Snap Resize",
+  "settings.borderColor": "Color de la vora",
+  "settings.borderColorTheme": "Tema",
+  "settings.borderColorOff": "Desactivat",
+  "settings.sectionPower": "Energia",
+  "settings.idleDim": "Atenua la pantalla en inactivitat",
+  "settings.idleDimOff": "Desactivat",
+  "settings.minValue": "%1 min",
+  "settings.idleDimHint": "Redueix la brillantor de la pantalla abans del salvapantalles per estalviar bateria.",
+  "settings.navWindows": "Finestres i ajust",
+  "settings.navAppearance": "Aparença",
+  "settings.navSystem": "Energia i sistema",
+  "settings.groupWindowMode": "Mode de finestra",
+  "settings.groupSnap": "Snap i disposicions",
+  "settings.groupBehavior": "Enfocament i dreceres"
 }
