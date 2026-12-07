@@ -154,4 +154,21 @@ function M.toggle_minimize_others()
   return true
 end
 
+function M.minimize_window(w)
+  w = w or (hl.get_active_window and hl.get_active_window())
+  if not w or not w.address then
+    return false
+  end
+  local ws_id = tonumber(w.workspace and w.workspace.id)
+  if not ws_id or ws_id < 1 then
+    return false
+  end
+  local ws_str = tostring(ws_id)
+  M.strip_transient_tags(w)
+  hl.dispatch(hl.dsp.window.tag({ tag = "+omarchy-minimized-from-" .. ws_str, window = w }))
+  hl.dispatch(hl.dsp.window.move({ workspace = "special:minimized", follow = false, window = w }))
+  hl.dispatch(hl.dsp.focus({ workspace = ws_str }))
+  return true
+end
+
 return M

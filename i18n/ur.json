@@ -64,6 +64,7 @@
   "appGrid.lock": "لاک کریں",
   "appGrid.power": "پاور",
   "taskbar.alwaysOnTop": "ہمیشہ اوپر",
+  "taskbar.floatWindow": "ونڈو کو تیرتا ہوا بنائیں",
   "taskbar.snapGroup": "اسنیپ گروپ",
   "settings.altTab": "Windows طرز کا Alt+Tab سوئچر",
   "taskbar.displaySettings": "ڈسپلے ترتیبات",

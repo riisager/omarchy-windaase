@@ -71,6 +71,10 @@ function M.record_normal_geom(window)
   end
 end
 
+function M.get_normal_geom(addr)
+  return addr and last_normal_geom[addr] or nil
+end
+
 function M.clear_restore_state(addr)
   if addr then
     snap_current_zone[addr] = nil
@@ -763,7 +767,7 @@ function M.key_snap(dir)
     elseif cur then
       M.apply_snap(w, "restore")
     else
-      hl.exec_cmd("omarchy-hyprland-window-minimize")
+      show_desktop.minimize_window(w)
     end
   end
 end

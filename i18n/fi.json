@@ -64,6 +64,7 @@
   "appGrid.lock": "Lukitse",
   "appGrid.power": "Virta",
   "taskbar.alwaysOnTop": "Aina päällimmäisenä",
+  "taskbar.floatWindow": "Kelluva ikkuna",
   "taskbar.snapGroup": "Snap-ryhmä",
   "settings.altTab": "Windows-tyylinen Alt+Tab-ikkunanvaihtaja",
   "taskbar.displaySettings": "Näyttöasetukset",

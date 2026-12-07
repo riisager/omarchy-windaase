@@ -14,6 +14,7 @@ PopupCard {
   property bool hasEntry: false
   property bool running: false
   property bool allMinimized: false
+  property bool hasTiled: false
   property bool canTogglePin: false
   property bool isPinnedOnTop: false
   property bool splitWindows: false
@@ -24,6 +25,7 @@ PopupCard {
   signal newWindowRequested()
   signal minimizeRequested()
   signal restoreRequested()
+  signal floatRequested()
   signal pinOnTopToggled()
   signal pinToggled(bool pinned)
   signal splitWindowsToggled()
@@ -164,6 +166,12 @@ PopupCard {
         visible: root.running && root.allMinimized
         text: root.strings.t("taskbar.restore")
         onTriggered: root.restoreRequested()
+      }
+
+      TaskMenuRow {
+        visible: root.running && root.hasTiled
+        text: root.strings.t("taskbar.floatWindow")
+        onTriggered: root.floatRequested()
       }
 
       TaskMenuRow {

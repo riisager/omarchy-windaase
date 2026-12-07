@@ -64,6 +64,7 @@
   "appGrid.lock": "লক",
   "appGrid.power": "পাওয়ার",
   "taskbar.alwaysOnTop": "সবসময় উপরে",
+  "taskbar.floatWindow": "উইন্ডো ভাসমান করুন",
   "taskbar.snapGroup": "স্ন্যাপ গ্রুপ",
   "settings.altTab": "Windows Alt+Tab সুইচার",
   "taskbar.displaySettings": "ডিসপ্লে সেটিংস",

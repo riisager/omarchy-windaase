@@ -186,7 +186,7 @@ BarWidget {
     function onRawEvent(event) {
       var name = event ? String(event.name) : ""
       var dataFirst = event && event.data ? String(event.data).split(",")[0] : ""
-      if (name === "fullscreen" || name === "configreloaded" || name === "pin") {
+      if (name === "fullscreen" || name === "configreloaded" || name === "pin" || name === "changefloatingmode") {
         Hyprland.refreshToplevels()
       }
       if (name === "configreloaded") {
@@ -574,6 +574,11 @@ BarWidget {
     if (command) Util.execDetached(command)
   }
 
+  function floatTiledWindows(item) {
+    var command = WindowActions.formatDispatchChain(WindowActions.buildFloatDispatchSteps(item && item.windows), Util.shellQuote)
+    if (command) Util.execDetached(command)
+  }
+
   function collectSnapGroupsForItem(item) {
     if (!item || !TaskbarModel.isArrayLike(item.windows) || item.windows.length === 0) return []
     var toplevels = Hyprland.toplevels.values
@@ -902,6 +907,7 @@ BarWidget {
     hasEntry: !!targetItem && !!root.entryFor(targetItem)
     running: !!targetItem && targetItem.windows.length > 0
     allMinimized: root.isItemAllMinimized(targetItem)
+    hasTiled: WindowActions.hasTiledWindow(targetItem && targetItem.windows)
     canTogglePin: !!pinTarget
     isPinnedOnTop: !!(pinTarget && pinTarget.pinned)
     splitWindows: TaskbarModel.isAppUncombined(root.uncombinedApps, targetAppKey)
@@ -912,6 +918,7 @@ BarWidget {
     onNewWindowRequested: root.launch(targetItem)
     onMinimizeRequested: root.minimizeAll(targetItem)
     onRestoreRequested: root.restoreAll(targetItem)
+    onFloatRequested: root.floatTiledWindows(targetItem)
     onPinOnTopToggled: {
       if (pinTarget) root.togglePinWindow(pinTarget)
     }

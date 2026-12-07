@@ -4,6 +4,7 @@
 -- Fully reversible on reload when floating_only = false.
 
 local runtime = require("hypr.windaase.runtime")
+local snap = require("hypr.windaase.snap")
 
 local M = {}
 
@@ -11,6 +12,8 @@ local enabled = false
 local orig_workspace_mode = nil
 local hooks_registered = false
 local sync_seq = 0
+local refloat_pending = {}
+local last_floating_geom = {}
 
 local function helper_script_path()
   local home = os.getenv("HOME") or ""
@@ -157,9 +160,70 @@ local function restore_workspace_mode()
   end
 end
 
+local function record_floating_geom(window)
+  if not enabled or not window or not window.address or window.floating ~= true or window.mapped == false then
+    return
+  end
+  if (window.fullscreen or 0) ~= 0 or not window.at or not window.size then
+    return
+  end
+  if (window.size.x or 0) <= 0 or (window.size.y or 0) <= 0 then
+    return
+  end
+  last_floating_geom[window.address] = {
+    x = window.at.x,
+    y = window.at.y,
+    w = window.size.x,
+    h = window.size.y,
+  }
+end
+
+local function should_refloat(window)
+  if not enabled or not window or window.floating ~= false or window.mapped == false then
+    return false
+  end
+  if (window.fullscreen or 0) ~= 0 then
+    return false
+  end
+  local ws_id = tonumber(window.workspace and window.workspace.id)
+  return ws_id ~= nil and ws_id >= 1
+end
+
+local function ensure_window_floating(window)
+  if not should_refloat(window) then
+    return
+  end
+  local addr = window.address
+  if not addr or refloat_pending[addr] then
+    return
+  end
+  refloat_pending[addr] = true
+  runtime.timer(function()
+    refloat_pending[addr] = nil
+    local cur = (hl.get_window and hl.get_window("address:" .. addr)) or window
+    if should_refloat(cur) then
+      hl.dispatch(hl.dsp.window.float({ action = "on", window = cur }))
+      local saved = snap.get_normal_geom(addr) or last_floating_geom[addr]
+      if saved then
+        hl.dispatch(hl.dsp.window.resize({ x = saved.w, y = saved.h, relative = false, window = cur }))
+        hl.dispatch(hl.dsp.window.move({ x = saved.x, y = saved.y, relative = false, window = cur }))
+      end
+    end
+  end, { type = "oneshot", timeout = 1 })
+end
+
+local function ensure_all_windows_floating()
+  for _, window in ipairs(hl.get_windows() or {}) do
+    record_floating_geom(window)
+    ensure_window_floating(window)
+  end
+end
+
 function M.setup(opts)
   enabled = type(opts) == "table" and opts.floating_only == true
+  refloat_pending = {}
   if not enabled then
+    last_floating_geom = {}
     restore_workspace_mode()
     return
   end
@@ -175,6 +239,8 @@ function M.setup(opts)
       local active = hl.get_active_workspace and hl.get_active_workspace() or nil
       ensure_workspace_floating(active and active.id)
     end
+
+    ensure_all_windows_floating()
 
     if M.workspace_layouts_need_sync() then
       schedule_sync_workspace_state(nil, true)
@@ -193,6 +259,35 @@ function M.setup(opts)
         end
         ensure_workspace_floating(ws_id)
       end)
+      hl.on("window.open", function(window)
+        if enabled and window then
+          record_floating_geom(window)
+          ensure_window_floating(window)
+        end
+      end)
+      hl.on("window.update_state", function(window)
+        if not enabled then
+          return
+        end
+        if window then
+          record_floating_geom(window)
+          ensure_window_floating(window)
+        else
+          ensure_all_windows_floating()
+        end
+      end)
+      hl.on("window.active", function(window)
+        if enabled and window then
+          record_floating_geom(window)
+          ensure_window_floating(window)
+        end
+      end)
+      hl.on("window.destroy", function(window)
+        if window and window.address then
+          last_floating_geom[window.address] = nil
+          refloat_pending[window.address] = nil
+        end
+      end)
     end
   end
 
@@ -204,6 +299,7 @@ function M.setup(opts)
     "SUPER + J",
     "SUPER + CTRL + F",
     "SUPER + G",
+    "XF86Display",
   }
   if type(opts) == "table" and opts.shortcuts == false then
     tiling_binds[#tiling_binds + 1] = "SUPER + P"

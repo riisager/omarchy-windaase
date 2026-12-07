@@ -64,6 +64,7 @@
   "appGrid.lock": "Блокировка",
   "appGrid.power": "Питание",
   "taskbar.alwaysOnTop": "Поверх всех окон",
+  "taskbar.floatWindow": "Сделать окно плавающим",
   "taskbar.snapGroup": "Группа привязки",
   "settings.altTab": "Переключатель окон Alt+Tab в стиле Windows",
   "taskbar.displaySettings": "Параметры экрана",

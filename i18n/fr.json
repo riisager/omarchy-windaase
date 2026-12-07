@@ -64,6 +64,7 @@
   "appGrid.lock": "Verrouiller",
   "appGrid.power": "Alimentation",
   "taskbar.alwaysOnTop": "Toujours au premier plan",
+  "taskbar.floatWindow": "Rendre flottante",
   "taskbar.snapGroup": "Groupe d'ancrage",
   "settings.altTab": "Sélecteur Alt+Tab style Windows",
   "taskbar.displaySettings": "Paramètres d'affichage",

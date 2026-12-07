@@ -21,6 +21,15 @@ Item {
   readonly property string dimStatePath: (Quickshell.env("XDG_RUNTIME_DIR") || Quickshell.env("XDG_CACHE_HOME") || (Commons.Color.home + "/.cache")) + "/omarchy-windaase-dim.json"
   readonly property bool monitorEnabled: dimMinutes > 0 && stayAwakeLoaded && !stayAwake
 
+  function retimeIdleMonitor() {
+    var nextTimeout = Math.max(1, root.dimMinutes * 60)
+    if (dimMonitor.isIdle || dimMonitor.timeout === nextTimeout) return
+    dimMonitor.timeout = nextTimeout
+    if (root.monitorEnabled) idleMonitorRearmTimer.restart()
+  }
+
+  onDimMinutesChanged: retimeIdleMonitor()
+
   function dimScreen() {
     if (!configScriptPath || !monitorEnabled || isDimmed) return
     isDimmed = true
@@ -48,14 +57,23 @@ Item {
     if (!monitorEnabled) restoreScreen(false)
   }
 
+  Component.onCompleted: retimeIdleMonitor()
   Component.onDestruction: restoreScreen(false)
 
   IdleMonitor {
     id: dimMonitor
-    enabled: root.monitorEnabled
-    timeout: Math.max(1, root.dimMinutes * 60)
+    enabled: root.monitorEnabled && !idleMonitorRearmTimer.running
     respectInhibitors: true
-    onIsIdleChanged: root.handleIdleChanged()
+    onIsIdleChanged: {
+      root.handleIdleChanged()
+      if (!isIdle) root.retimeIdleMonitor()
+    }
+  }
+
+  Timer {
+    id: idleMonitorRearmTimer
+    interval: 150
+    repeat: false
   }
 
   FileView {

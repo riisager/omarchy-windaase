@@ -742,7 +742,8 @@ function run() {
 
   const en = JSON.parse(fs.readFileSync(path.join(i18nDir, "en.json"), "utf8"));
   const enKeys = Object.keys(en).sort();
-  assert.strictEqual(enKeys.length, 111, "Expected 111 keys in en.json");
+  assert.strictEqual(enKeys.length, 112, "Expected 112 keys in en.json");
+  assert.strictEqual(en["taskbar.floatWindow"], "Float window");
   assert.strictEqual(en["settings.snapResize"], "Snap Resize");
   assert.strictEqual(en["settings.borderColor"], "Window border color");
   assert.strictEqual(en["settings.idleDim"], "Dim screen when idle");
@@ -866,6 +867,23 @@ function run() {
 
   const pinSteps = TaskbarModel.buildTogglePinDispatchSteps({ address: "0x55", floating: false, pinned: false });
   assert.strictEqual(pinSteps.length, 3);
+
+  assert.strictEqual(TaskbarModel.hasTiledWindow([{ address: "0x55", floating: true, minimized: false }]), false);
+  assert.strictEqual(TaskbarModel.hasTiledWindow([{ address: "0x55", floating: false, minimized: true }]), false);
+  assert.strictEqual(TaskbarModel.hasTiledWindow([{ address: "0x55", floating: false, minimized: false }]), true);
+
+  const floatSteps = TaskbarModel.buildFloatDispatchSteps([
+    { address: "0x55", floating: false, minimized: false },
+    { address: "0x66", floating: true, minimized: false },
+    { address: "0x77", floating: false, minimized: true },
+    { address: "0x88", floating: false, minimized: false }
+  ]);
+  assert.deepStrictEqual(floatSteps, [
+    'hl.dsp.window.float({ action = "on", window = "address:0x55" })',
+    'hl.dsp.window.float({ action = "on", window = "address:0x88" })',
+    'hl.dsp.focus({ window = "address:0x88" })',
+    'hl.dsp.window.alter_zorder({ mode = "top", window = "address:0x88" })'
+  ]);
 
   const probeMerged = TaskbarModel.mergeProfileProbeOutput(
     JSON.stringify({ "0x55": { dir: "Profile 1", name: "Work", initial: "W", picturePath: "", confident: true } }),

@@ -64,6 +64,7 @@
   "appGrid.lock": "Bloqueja",
   "appGrid.power": "Energia",
   "taskbar.alwaysOnTop": "Sempre a sobre",
+  "taskbar.floatWindow": "Finestra flotant",
   "taskbar.snapGroup": "Grup d'ajustament",
   "settings.altTab": "Canviador Alt+Tab estil Windows",
   "taskbar.displaySettings": "Configuració de pantalla",

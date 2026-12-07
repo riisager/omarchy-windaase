@@ -64,6 +64,7 @@
   "appGrid.lock": "Sperren",
   "appGrid.power": "Ein/Aus",
   "taskbar.alwaysOnTop": "Immer im Vordergrund",
+  "taskbar.floatWindow": "Fenster schwebend",
   "taskbar.snapGroup": "Snap-Gruppe",
   "settings.altTab": "Windows-Alt+Tab-Umschalter",
   "taskbar.displaySettings": "Anzeigeeinstellungen",

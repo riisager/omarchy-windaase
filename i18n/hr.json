@@ -64,6 +64,7 @@
   "appGrid.lock": "Zaključaj",
   "appGrid.power": "Napajanje",
   "taskbar.alwaysOnTop": "Uvijek na vrhu",
+  "taskbar.floatWindow": "Plutajući prozor",
   "taskbar.snapGroup": "Grupa prianjanja",
   "settings.altTab": "Prebacivač prozora Alt+Tab u stilu Windowsa",
   "taskbar.displaySettings": "Postavke zaslona",

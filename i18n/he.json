@@ -64,6 +64,7 @@
   "appGrid.lock": "נעילה",
   "appGrid.power": "הפעלה/כיבוי",
   "taskbar.alwaysOnTop": "תמיד מעל כולם",
+  "taskbar.floatWindow": "הפוך חלון לצף",
   "taskbar.snapGroup": "קבוצת הצמדה",
   "settings.altTab": "מחליף חלונות Alt+Tab בסגנון Windows",
   "taskbar.displaySettings": "הגדרות תצוגה",

@@ -64,6 +64,7 @@
   "appGrid.lock": "Užrakinti",
   "appGrid.power": "Maitinimas",
   "taskbar.alwaysOnTop": "Visada viršuje",
+  "taskbar.floatWindow": "Paversti langą slankiojančiu",
   "taskbar.snapGroup": "Pritvirtinimo grupė",
   "settings.altTab": "Windows stiliaus Alt+Tab perjungiklis",
   "taskbar.displaySettings": "Ekrano nustatymai",

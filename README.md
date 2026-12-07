@@ -167,6 +167,7 @@ Or from a local clone:
 | `Alt + Tab` / `Alt + Shift + Tab` | Live MRU **Windows Alt+Tab** thumbnail switcher | Same |
 | `Super + D` | Toggle **Show Desktop** (minimize / restore workspace) | Same |
 | `Super + E` | Open File Manager (`nautilus`) | Same |
+| `Super + .` | Open native **Emoji Picker** (`omarchy.emojis`) | Same |
 | `Super + L` *(with Only floating windows)* | Lock screen (`omarchy-system-lock`) | Unbound tiling shortcuts |
 | `Alt + F4` | Close active window | Same |
 
@@ -254,7 +255,7 @@ require("hypr.windaase").setup({
   soft_maximize = true,     -- Edge-to-edge maximize without fullscreen=1 click lock
   auto_raise = true,        -- Raise floating window to top on focus
   hover_scroll = true,      -- Enforce input.follow_mouse = 2
-  shortcuts = true,         -- Alt+F4, Super+D, Super+P, Super+E, Super+Alt+Space, Super+Home, Super+Alt+P
+  shortcuts = true,         -- Alt+F4, Super+D, Super+P, Super+E, Super+., Super+Alt+Space, Super+Home, Super+Alt+P
   alt_tab = true,           -- Windows-style MRU Alt+Tab switcher with live thumbnails
   active_border_color = "", -- "", "none", or "#rrggbb" active window border override
   gap_out = 8,              -- Outer gap around snapped work area (px)

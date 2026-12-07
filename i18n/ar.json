@@ -64,6 +64,7 @@
   "appGrid.lock": "قفل",
   "appGrid.power": "الطاقة",
   "taskbar.alwaysOnTop": "في المقدمة دائمًا",
+  "taskbar.floatWindow": "جعل النافذة عائمة",
   "taskbar.snapGroup": "مجموعة التثبيت",
   "settings.altTab": "مبدّل النوافذ Alt+Tab بنمط Windows",
   "taskbar.displaySettings": "إعدادات العرض",

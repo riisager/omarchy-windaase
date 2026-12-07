@@ -64,6 +64,7 @@
   "appGrid.lock": "Kilitle",
   "appGrid.power": "Güç",
   "taskbar.alwaysOnTop": "Her zaman üstte",
+  "taskbar.floatWindow": "Pencereyi yüzer yap",
   "taskbar.snapGroup": "Snap Grubu",
   "settings.altTab": "Windows Alt+Tab pencere değiştirici",
   "taskbar.displaySettings": "Görüntü ayarları",

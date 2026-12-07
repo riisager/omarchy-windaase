@@ -64,6 +64,7 @@
   "appGrid.lock": "Lukusta",
   "appGrid.power": "Toide",
   "taskbar.alwaysOnTop": "Alati pealmine",
+  "taskbar.floatWindow": "Muuda aken ujuvaks",
   "taskbar.snapGroup": "Haakimise grupp",
   "settings.altTab": "Windowsi stiilis Alt+Tab aknavahetaja",
   "taskbar.displaySettings": "Ekraaniseaded",

@@ -64,6 +64,7 @@
   "appGrid.lock": "Κλείδωμα",
   "appGrid.power": "Τροφοδοσία",
   "taskbar.alwaysOnTop": "Πάντα στην κορυφή",
+  "taskbar.floatWindow": "Αιωρούμενο παράθυρο",
   "taskbar.snapGroup": "Ομάδα Snap",
   "settings.altTab": "Εναλλαγή παραθύρων Alt+Tab τύπου Windows",
   "taskbar.displaySettings": "Ρυθμίσεις οθόνης",

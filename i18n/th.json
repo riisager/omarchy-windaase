@@ -64,6 +64,7 @@
   "appGrid.lock": "ล็อก",
   "appGrid.power": "พลังงาน",
   "taskbar.alwaysOnTop": "อยู่ด้านบนเสมอ",
+  "taskbar.floatWindow": "ทำให้หน้าต่างลอย",
   "taskbar.snapGroup": "กลุ่มจัดเรียง",
   "settings.altTab": "ตัวสลับหน้าต่าง Alt+Tab แบบ Windows",
   "taskbar.displaySettings": "การตั้งค่าจอภาพ",

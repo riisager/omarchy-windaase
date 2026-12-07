@@ -64,6 +64,7 @@
   "appGrid.lock": "අගුලු දාන්න",
   "appGrid.power": "බලය",
   "taskbar.alwaysOnTop": "සැමවිටම ඉහළින්",
+  "taskbar.floatWindow": "කවුළුව පාවෙන ලෙස සකසන්න",
   "taskbar.snapGroup": "Snap සමූහය",
   "settings.altTab": "Windows Alt+Tab කවුළු මාරුකය",
   "taskbar.displaySettings": "දර්ශන සැකසීම්",

@@ -64,6 +64,7 @@
   "appGrid.lock": "Khóa",
   "appGrid.power": "Nguồn",
   "taskbar.alwaysOnTop": "Luôn ở trên cùng",
+  "taskbar.floatWindow": "Làm cửa sổ nổi",
   "taskbar.snapGroup": "Nhóm Snap",
   "settings.altTab": "Trình chuyển cửa sổ Alt+Tab kiểu Windows",
   "taskbar.displaySettings": "Cài đặt hiển thị",

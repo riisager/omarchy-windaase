@@ -64,6 +64,7 @@
   "appGrid.lock": "Заключи",
   "appGrid.power": "Захранване",
   "taskbar.alwaysOnTop": "Винаги отгоре",
+  "taskbar.floatWindow": "Плаващ прозорец",
   "taskbar.snapGroup": "Група прикрепване",
   "settings.altTab": "Превключвател Alt+Tab в стил Windows",
   "taskbar.displaySettings": "Настройки на дисплея",

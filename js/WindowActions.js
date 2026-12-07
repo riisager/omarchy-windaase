@@ -217,6 +217,39 @@ function buildTogglePinDispatchSteps(window) {
   return steps
 }
 
+function hasTiledWindow(windows) {
+  var list = isArrayLike(windows) ? windows : []
+  for (var i = 0; i < list.length; i++) {
+    var win = list[i]
+    if (win && !win.minimized && win.floating === false && normalizeAddress(win.address)) {
+      return true
+    }
+  }
+  return false
+}
+
+function buildFloatDispatchSteps(windows) {
+  var list = isArrayLike(windows) ? windows : []
+  var steps = []
+  var lastTarget = ""
+
+  for (var i = 0; i < list.length; i++) {
+    var win = list[i]
+    if (!win || win.minimized || win.floating !== false) continue
+    var address = normalizeAddress(win.address)
+    if (!address) continue
+    var target = "window = \"address:" + address + "\""
+    steps.push("hl.dsp.window.float({ action = \"on\", " + target + " })")
+    lastTarget = target
+  }
+
+  if (lastTarget) {
+    steps.push("hl.dsp.focus({ " + lastTarget + " })")
+    steps.push("hl.dsp.window.alter_zorder({ mode = \"top\", " + lastTarget + " })")
+  }
+  return steps
+}
+
 function buildBringGroupForwardSteps(group) {
   if (!group || !isArrayLike(group.members) || group.members.length < 2) return []
   var steps = []
@@ -259,6 +292,8 @@ if (typeof module !== "undefined") {
     formatRestoreShellCommand: formatRestoreShellCommand,
     buildMinimizeDispatchSteps: buildMinimizeDispatchSteps,
     buildTogglePinDispatchSteps: buildTogglePinDispatchSteps,
+    hasTiledWindow: hasTiledWindow,
+    buildFloatDispatchSteps: buildFloatDispatchSteps,
     buildBringGroupForwardSteps: buildBringGroupForwardSteps
   }
 }

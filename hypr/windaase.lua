@@ -87,6 +87,17 @@ local function merge_opts(user_opts)
   return opts
 end
 
+local function resolve_keyboard_key(keysym)
+  local ok, keyboard = pcall(require, "default.hypr.keyboard")
+  if ok and type(keyboard) == "table" and type(keyboard.key) == "function" then
+    local resolved = keyboard.key(keysym)
+    if type(resolved) == "string" and resolved ~= "" then
+      return resolved
+    end
+  end
+  return keysym
+end
+
 function M.minimize_others_or_restore()
   local w = hl.get_active_window()
   if w and w.floating then
@@ -147,8 +158,10 @@ function M.setup(user_opts)
     o.rebind("ALT + F4", "Close window", hl.dsp.window.close())
     runtime.rebind_fn("SUPER + D", "Show desktop", show_desktop.toggle, "show_desktop()")
     o.rebind("SUPER + P", "Display setup", "omarchy-shell riisager.windaase displays")
-    o.rebind("SUPER + E", "File manager", { omarchy = "nautilus" })
+    o.rebind("SUPER + E", "File manager", { omarchy = "files" })
+    o.rebind("SUPER + " .. resolve_keyboard_key("PERIOD"), "Emojis", { panel = "omarchy.emojis" })
     o.rebind("SUPER + ALT + SPACE", "Apps", "omarchy-shell riisager.windaase apps")
+    runtime.rebind_fn("SUPER + M", "Minimize window", show_desktop.minimize_window, "minimize_window()")
     runtime.rebind_fn(
       "SUPER + Home",
       "Minimize other windows (or restore tiled width)",
@@ -166,6 +179,7 @@ M.snap_resize = snap_resize.resize_by_keyboard
 M.move_to_monitor = snap.move_to_monitor
 M.rescue_offscreen_windows = snap.rescue_offscreen_windows
 M.show_desktop = show_desktop.toggle
+M.minimize_window = show_desktop.minimize_window
 M.minimize_others = show_desktop.toggle_minimize_others
 M.toggle_snap_layouts = snap_layouts.toggle_click_overlay
 M.cancel_snap_overlay = snap_layouts.cancel_overlay

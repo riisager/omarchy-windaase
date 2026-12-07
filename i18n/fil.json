@@ -64,6 +64,7 @@
   "appGrid.lock": "I-lock",
   "appGrid.power": "Power",
   "taskbar.alwaysOnTop": "Palaging nasa ibabaw",
+  "taskbar.floatWindow": "Gawing lumulutang ang window",
   "taskbar.snapGroup": "Snap Group",
   "settings.altTab": "Tagapagpalit ng window na Alt+Tab gaya ng Windows",
   "taskbar.displaySettings": "Mga setting ng display",

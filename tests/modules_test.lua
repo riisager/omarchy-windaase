@@ -252,7 +252,14 @@ do
     end
   end
   assert(lock_rebound, "floating_only must rebind SUPER + L to omarchy-system-lock")
-  assert(#state.unbinds >= 5, "floating_only must unbind tiling/layout-switch keys")
+  local unbound_xf86_display = false
+  for _, u in ipairs(state.unbinds) do
+    if u == "XF86Display" then
+      unbound_xf86_display = true
+    end
+  end
+  assert(unbound_xf86_display, "floating_only must unbind XF86Display")
+  assert(#state.unbinds >= 6, "floating_only must unbind tiling/layout-switch keys")
 
   local prev_count = #state.workspace_modes
   _G.o.workspace_mode({ workspace = "2", mode = "dwindle" })
@@ -285,8 +292,110 @@ do
 
   os.execute(string.format('rm -rf "%s"', tmp_state))
 
+  -- Tiled regular window via titlebar tile button is re-floated; fullscreen & special ws are skipped
+  local tiled_win = {
+    address = "0xtile01",
+    floating = false,
+    mapped = true,
+    fullscreen = 0,
+    workspace = { id = 1, name = "1" },
+  }
+  local fs_win = {
+    address = "0xfs01",
+    floating = false,
+    mapped = true,
+    fullscreen = 2,
+    workspace = { id = 1, name = "1" },
+  }
+  local special_win = {
+    address = "0xspec01",
+    floating = false,
+    mapped = true,
+    fullscreen = 0,
+    workspace = { id = -98, name = "special:minimized" },
+  }
+  state.windows = { tiled_win, fs_win, special_win }
+  local prev_dispatches = #state.dispatches
+  for _, cb in ipairs(state.hooks["window.update_state"] or {}) do
+    cb(tiled_win)
+    cb(fs_win)
+    cb(special_win)
+  end
+  flush_timers()
+  local float_on_calls = 0
+  for i = prev_dispatches + 1, #state.dispatches do
+    local d = state.dispatches[i]
+    if d._kind == "window.float" and d.action == "on" then
+      assert(d.window and d.window.address == "0xtile01", "only regular tiled window should be re-floated")
+      float_on_calls = float_on_calls + 1
+    end
+  end
+  assert(float_on_calls == 1, "window.update_state must re-float tiled regular window")
+
+  -- Previously floating window retains its exact pre-tile size & position on re-float
+  local geom_win = {
+    address = "0xgeom01",
+    floating = true,
+    mapped = true,
+    fullscreen = 0,
+    workspace = { id = 1, name = "1" },
+    monitor = state.monitors[1],
+    at = { x = 320, y = 140 },
+    size = { x = 1100, y = 760 },
+  }
+  state.windows[#state.windows + 1] = geom_win
+  for _, cb in ipairs(state.hooks["window.active"] or {}) do
+    cb(geom_win)
+  end
+  geom_win.floating = false
+  geom_win.at = { x = 2, y = 32 }
+  geom_win.size = { x = 1916, y = 1126 }
+  for _, cb in ipairs(state.hooks["window.update_state"] or {}) do
+    cb(geom_win)
+  end
+  flush_timers()
+  assert(
+    geom_win.at.x == 320 and geom_win.at.y == 140 and geom_win.size.x == 1100 and geom_win.size.y == 760,
+    string.format(
+      "re-float must restore saved floating geometry (320,140) 1100x760, got (%d,%d) %dx%d",
+      geom_win.at.x, geom_win.at.y, geom_win.size.x, geom_win.size.y
+    )
+  )
+
+  -- snap.get_normal_geom takes precedence over older last_floating_geom snapshots
+  local snap = require("hypr.windaase.snap")
+  snap.setup({ aero_snap = false, soft_maximize = true, auto_raise = false })
+  geom_win.floating = true
+  geom_win.at = { x = 440, y = 180 }
+  geom_win.size = { x = 980, y = 680 }
+  snap.record_normal_geom(geom_win)
+  geom_win.floating = false
+  geom_win.at = { x = 2, y = 32 }
+  geom_win.size = { x = 1916, y = 1126 }
+  for _, cb in ipairs(state.hooks["window.update_state"] or {}) do
+    cb(geom_win)
+  end
+  flush_timers()
+  assert(
+    geom_win.at.x == 440 and geom_win.at.y == 180 and geom_win.size.x == 980 and geom_win.size.y == 680,
+    string.format(
+      "snap.get_normal_geom must override stale focus snapshot, got (%d,%d) %dx%d",
+      geom_win.at.x, geom_win.at.y, geom_win.size.x, geom_win.size.y
+    )
+  )
+
+  for _, cb in ipairs(state.hooks["window.destroy"] or {}) do
+    cb(geom_win)
+  end
+
   floating_only.setup({ floating_only = false })
   assert(_G.o.workspace_mode == base_fn, "disabling floating_only must restore original o.workspace_mode")
+  local after_disable = #state.dispatches
+  for _, cb in ipairs(state.hooks["window.update_state"] or {}) do
+    cb(tiled_win)
+  end
+  flush_timers()
+  assert(#state.dispatches == after_disable, "window.update_state must not re-float when floating_only = false")
 end
 
 -- 3. show_desktop tags and minimizes open windows, then restores and strips transient tags
@@ -851,6 +960,79 @@ do
   state.config["general.col.active_border"] = "theme-gradient"
   windaase.setup({ aero_snap = false, snap_layouts = false, snap_resize = false, alt_tab = false, active_border_color = "" })
   assert(state.config["general.col.active_border"] == "theme-gradient", "empty active_border_color must leave theme border untouched")
+
+  local found_emoji = false
+  local found_files = false
+  local found_minimize = false
+  for _, rb in ipairs(state.rebinds) do
+    if rb.keys == "SUPER + PERIOD" and type(rb.action) == "table" and rb.action.panel == "omarchy.emojis" then
+      found_emoji = true
+    elseif rb.keys == "SUPER + E" and type(rb.action) == "table" and rb.action.omarchy == "files" then
+      found_files = true
+    elseif rb.keys == "SUPER + M" then
+      found_minimize = true
+    end
+  end
+  assert(found_emoji, "shortcuts = true must bind SUPER + PERIOD to omarchy.emojis")
+  assert(found_files, "shortcuts = true must bind SUPER + E to { omarchy = 'files' }")
+  assert(found_minimize, "shortcuts = true must bind SUPER + M to minimize_window")
+
+  -- AZERTY / keyboard.key("PERIOD") resolution maps PERIOD -> code:60 when Omarchy helper provides it
+  package.loaded["default.hypr.keyboard"] = {
+    key = function(sym) return sym == "PERIOD" and "code:60" or sym end,
+  }
+  state.rebinds = {}
+  windaase.setup({ aero_snap = false, snap_layouts = false, snap_resize = false, alt_tab = false, shortcuts = true })
+  local found_azerty_emoji = false
+  for _, rb in ipairs(state.rebinds) do
+    if rb.keys == "SUPER + code:60" and type(rb.action) == "table" and rb.action.panel == "omarchy.emojis" then
+      found_azerty_emoji = true
+      break
+    end
+  end
+  package.loaded["default.hypr.keyboard"] = nil
+  assert(found_azerty_emoji, "shortcuts = true must resolve PERIOD via default.hypr.keyboard when present")
+end
+
+-- 14. Direct minimize helper & Super+Down bypass omarchy-hyprland-window-minimize CLI
+do
+  local state = make_harness()
+  local w_min = {
+    address = "0xmin01",
+    floating = true,
+    mapped = true,
+    pinned = false,
+    fullscreen = 0,
+    tags = { "omarchy-showdesktop-2", "custom-tag" },
+    workspace = { id = 2, name = "2" },
+    monitor = state.monitors[1],
+    at = { x = 200, y = 150 },
+    size = { x = 900, y = 600 },
+  }
+  state.workspaces = { { id = 2, name = "2" }, { id = -98, name = "special:minimized" } }
+  state.active_workspace = state.workspaces[1]
+  state.windows = { w_min }
+  state.active_window = w_min
+
+  for mod in pairs(package.loaded) do
+    if mod == "hypr" or mod:sub(1, 5) == "hypr." then
+      package.loaded[mod] = nil
+    end
+  end
+
+  local snap = require("hypr.windaase.snap")
+  snap.setup({ aero_snap = true, soft_maximize = true, auto_raise = false })
+  snap.key_snap("down")
+
+  assert(#state.exec_cmds == 0, "snap.key_snap('down') must minimize directly without shelling out to omarchy-hyprland-window-minimize")
+  assert(w_min.workspace.name == "special:minimized", "snap.key_snap('down') must move unsnapped window to special:minimized")
+  local focused_ws = false
+  for _, d in ipairs(state.dispatches) do
+    if d._kind == "focus" and d.workspace == "2" then
+      focused_ws = true
+    end
+  end
+  assert(focused_ws, "direct minimize must focus origin workspace 2")
 end
 
 print("ALL LUA MODULE TESTS PASSED")

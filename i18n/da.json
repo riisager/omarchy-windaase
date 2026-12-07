@@ -64,6 +64,7 @@
   "appGrid.lock": "Lås",
   "appGrid.power": "Strøm",
   "taskbar.alwaysOnTop": "Altid øverst",
+  "taskbar.floatWindow": "Gør flydende",
   "taskbar.snapGroup": "Snap-gruppe",
   "settings.altTab": "Windows Alt+Tab-skifter",
   "taskbar.displaySettings": "Skærmindstillinger",

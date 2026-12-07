@@ -64,6 +64,7 @@
   "appGrid.lock": "Vergrendelen",
   "appGrid.power": "Energie",
   "taskbar.alwaysOnTop": "Altijd op voorgrond",
+  "taskbar.floatWindow": "Venster laten zweven",
   "taskbar.snapGroup": "Snap-groep",
   "settings.altTab": "Windows-stijl Alt+Tab-wisselaar",
   "taskbar.displaySettings": "Beeldscherminstellingen",

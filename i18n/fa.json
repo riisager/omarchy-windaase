@@ -64,6 +64,7 @@
   "appGrid.lock": "قفل",
   "appGrid.power": "برق",
   "taskbar.alwaysOnTop": "همیشه در بالا",
+  "taskbar.floatWindow": "شناور کردن پنجره",
   "taskbar.snapGroup": "گروه چسباندن",
   "settings.altTab": "جابه‌جاگر پنجره Alt+Tab سبک ویندوز",
   "taskbar.displaySettings": "تنظیمات نمایشگر",

@@ -64,6 +64,7 @@
   "appGrid.lock": "Zárolás",
   "appGrid.power": "Tápellátás",
   "taskbar.alwaysOnTop": "Mindig felül",
+  "taskbar.floatWindow": "Lebegő ablak",
   "taskbar.snapGroup": "Snap-csoport",
   "settings.altTab": "Windows stílusú Alt+Tab ablakváltó",
   "taskbar.displaySettings": "Kijelzőbeállítások",

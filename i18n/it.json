@@ -64,6 +64,7 @@
   "appGrid.lock": "Blocca",
   "appGrid.power": "Alimentazione",
   "taskbar.alwaysOnTop": "Sempre in primo piano",
+  "taskbar.floatWindow": "Finestra mobile",
   "taskbar.snapGroup": "Gruppo Snap",
   "settings.altTab": "Selettore finestre Alt+Tab stile Windows",
   "taskbar.displaySettings": "Impostazioni schermo",

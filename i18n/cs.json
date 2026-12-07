@@ -64,6 +64,7 @@
   "appGrid.lock": "Zamknout",
   "appGrid.power": "Napájení",
   "taskbar.alwaysOnTop": "Vždy navrchu",
+  "taskbar.floatWindow": "Plovoucí okno",
   "taskbar.snapGroup": "Skupina přichycení",
   "settings.altTab": "Přepínač oken Alt+Tab ve stylu Windows",
   "taskbar.displaySettings": "Nastavení zobrazení",

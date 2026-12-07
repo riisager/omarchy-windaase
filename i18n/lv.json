@@ -64,6 +64,7 @@
   "appGrid.lock": "Bloķēt",
   "appGrid.power": "Barošana",
   "taskbar.alwaysOnTop": "Vienmēr virspusē",
+  "taskbar.floatWindow": "Peldošs logs",
   "taskbar.snapGroup": "Piespraušanas grupa",
   "settings.altTab": "Windows stila Alt+Tab logu pārslēdzējs",
   "taskbar.displaySettings": "Displeja iestatījumi",

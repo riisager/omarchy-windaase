@@ -64,6 +64,7 @@
   "appGrid.lock": "鎖定",
   "appGrid.power": "電源",
   "taskbar.alwaysOnTop": "最上層顯示",
+  "taskbar.floatWindow": "浮動視窗",
   "taskbar.snapGroup": "貼齊群組",
   "settings.altTab": "Windows 風格 Alt+Tab 切換器",
   "taskbar.displaySettings": "顯示器設定",

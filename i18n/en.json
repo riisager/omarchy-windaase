@@ -64,6 +64,7 @@
   "appGrid.lock": "Lock",
   "appGrid.power": "Power",
   "taskbar.alwaysOnTop": "Always on top",
+  "taskbar.floatWindow": "Float window",
   "taskbar.snapGroup": "Snap Group",
   "settings.altTab": "Windows Alt+Tab switcher",
   "taskbar.displaySettings": "Display settings",

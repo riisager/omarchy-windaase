@@ -64,6 +64,7 @@
   "appGrid.lock": "Bloquear",
   "appGrid.power": "Apagado",
   "taskbar.alwaysOnTop": "Siempre visible",
+  "taskbar.floatWindow": "Hacer ventana flotante",
   "taskbar.snapGroup": "Grupo de acoplamiento",
   "settings.altTab": "Selector Alt+Tab estilo Windows",
   "taskbar.displaySettings": "Configuración de pantalla",
