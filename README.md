@@ -257,7 +257,7 @@ require("hypr.windaase").setup({
   hover_scroll = true,      -- Enforce input.follow_mouse = 2
   shortcuts = true,         -- Alt+F4, Super+D, Super+P, Super+E, Super+., Super+Alt+Space, Super+Home, Super+Alt+P
   alt_tab = true,           -- Windows-style MRU Alt+Tab switcher with live thumbnails
-  active_border_color = "", -- "", "none", or "#rrggbb" active window border override
+  active_border_color = "", -- "", "none", "#rrggbb", or "#c1 #c2 [45deg]" gradient override
   gap_out = 8,              -- Outer gap around snapped work area (px)
   gap_in = 8,               -- Inner gap between snapped zones (px)
 })
@@ -274,6 +274,7 @@ Edit [`layouts.json`](layouts.json) to adjust card dimensions (`cardW`, `cardH`,
 omarchy-windaase/
 ├── manifest.json               # Omarchy shell plugin manifest (service + bar-widget)
 ├── BarWidget.qml               # In-bar taskbar state & popup orchestrator
+├── TaskbarPopouts.qml          # Hover preview, context menu & settings modal host
 ├── AppsLauncherSlot.qml        # 3×3 Apps launcher slot button
 ├── TaskbarSlot.qml             # Individual taskbar icon, drag physics, badges & tooltip
 ├── WindowPickerCard.qml        # Live window thumbnail preview & grouped-window picker
@@ -282,6 +283,7 @@ omarchy-windaase/
 ├── ProfileAvatar.qml           # Shared circular browser profile avatar with initial fallback
 ├── SettingsCard.qml            # Centered Windows 11-style settings modal & sidebar rail
 ├── SettingsPages.qml           # Grouped settings pages (Taskbar, Windows, Appearance, Power)
+├── BorderColorPicker.qml       # Visual HSV spectrum & multi-color gradient border editor
 ├── IdleDimController.qml       # Wayland IdleMonitor & Stay Awake listener for laptop dimming
 ├── DisplaySettingsModal.qml    # Visual multi-monitor settings controller & 15s revert safety
 ├── MonitorCanvas.qml           # Interactive 2D monitor canvas with magnetic edge snapping
@@ -297,6 +299,7 @@ omarchy-windaase/
 ├── js/
 │   ├── AppSearch.js            # AppGrid search filtering, sorting & launch argv builder
 │   ├── BrowserProfiles.js      # Browser Local State / profiles.ini parsers & badge formatters
+│   ├── ColorMath.js            # HSV spectrum math, solid/gradient border normalization & presets
 │   ├── MonitorLayout.js        # 2D canvas projection, magnetic snapping & scale presets
 │   ├── SnapLayoutMath.js       # Snap zone math, Snap Assist filtering & Snap Group detection
 │   └── WindowActions.js        # Toplevel normalization & hyprctl dispatch chain builders
@@ -320,6 +323,7 @@ omarchy-windaase/
 │       ├── layouts_config.lua  # Minimal JSON decoder, layouts.json loader & zone hit-testing
 │       ├── seam.lua            # Coupled Snap Resize seam-graph solver & edge detection
 │       ├── geometry.lua        # Monitor work-area math, frame insets & multi-monitor rescue
+│       ├── rescue.lua          # Monitor moves, dock-disconnect rescue & popup-jump containment
 │       ├── snap.lua            # Aero Snap, soft-maximize & auto-raise
 │       ├── snap_layouts.lua    # Event-driven drag monitor (0% idle CPU) & Super+Z overlay
 │       ├── snap_resize.lua     # Coupled Snap Group divider resizing (mouse + Super+Alt+Arrows)

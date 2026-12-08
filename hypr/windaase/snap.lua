@@ -2,6 +2,7 @@
 -- and automatic z-order raising when focusing floating windows.
 
 local geometry = require("hypr.windaase.geometry")
+local rescue = require("hypr.windaase.rescue")
 local runtime = require("hypr.windaase.runtime")
 local show_desktop = require("hypr.windaase.show_desktop")
 
@@ -19,6 +20,16 @@ local contain_guard = {}
 local user_allow_overflow = {}
 local unminimizing = {}
 
+local state = {
+  snap_restore_geom = snap_restore_geom,
+  snap_current_zone = snap_current_zone,
+  snap_custom_zone = snap_custom_zone,
+  last_normal_geom = last_normal_geom,
+  contain_guard = contain_guard,
+  user_allow_overflow = user_allow_overflow,
+  unminimizing = unminimizing,
+}
+
 local options = {
   aero_snap = true,
   soft_maximize = true,
@@ -30,7 +41,6 @@ local options = {
 local on_before_snap = nil
 local on_after_snap = nil
 local is_dragging_fn = nil
-local rescue_seq = 0
 local hooks_registered = false
 
 local function work_area_for_window(window)
@@ -352,363 +362,16 @@ local function convert_native_maximize(addr)
   end
 end
 
-local function remap_restore_geom(addr, border, titlebar, src_area, dst_area)
-  local saved = snap_restore_geom[addr]
-  if not saved then
-    return
-  end
-  local saved_outer = {
-    x = saved.x - border,
-    y = saved.y - border - titlebar,
-    w = saved.w + border * 2,
-    h = saved.h + border * 2 + titlebar,
-  }
-  local remapped_outer = nil
-  if src_area then
-    remapped_outer = geometry.map_rect_between_areas(saved_outer, src_area, dst_area, nil, nil)
-  elseif geometry.rect_needs_rescue(saved_outer, dst_area) then
-    remapped_outer = geometry.rescue_rect_to_area(saved_outer, dst_area, nil, nil, nil)
-  end
-  if remapped_outer then
-    snap_restore_geom[addr] = {
-      x = remapped_outer.x + border,
-      y = remapped_outer.y + border + titlebar,
-      w = math.max(120, remapped_outer.w - border * 2),
-      h = math.max(120, remapped_outer.h - border * 2 - titlebar),
-    }
-  end
-end
+M.move_to_monitor = rescue.move_to_monitor
+M.rescue_window = rescue.rescue_window
+M.contain_window = rescue.contain_window
+M.rescue_offscreen_windows = rescue.rescue_offscreen_windows
 
-local function apply_relocated_state(addr, dst_rect, border, titlebar, preserve_normal)
-  if dst_rect.mode == "maximize" then
-    snap_current_zone[addr] = "maximize"
-    snap_custom_zone[addr] = nil
-  elseif dst_rect.mode == "float" and (preserve_normal ~= true or last_normal_geom[addr] == nil) then
-    last_normal_geom[addr] = {
-      x = dst_rect.x + border,
-      y = dst_rect.y + border + titlebar,
-      w = math.max(120, dst_rect.w - border * 2),
-      h = math.max(120, dst_rect.h - border * 2 - titlebar),
-    }
-  end
-end
-
-local function geom_sig(w)
-  if not w or not w.at or not w.size then
-    return ""
-  end
-  return string.format("%d:%d:%d:%d", w.at.x, w.at.y, w.size.x, w.size.y)
-end
-
-local function place_relocated_window(window, dst_mon, dst_area, src_area, dst_rect, border, titlebar, preserve_normal)
-  local addr = window.address
-  local ws = window.workspace
-  if on_before_snap then
-    local act = hl.get_active_window()
-    if act and act.address == addr then
-      on_before_snap(6)
-    end
-  end
-
-  remap_restore_geom(addr, border, titlebar, src_area, dst_area)
-
-  local need_monitor_move = not window.monitor or window.monitor.name ~= dst_mon.name
-  local ws_id = ws and tonumber(ws.id) or -1
-  local ws_mon = (ws and ws.monitor and ws.monitor.name) or ""
-  local target_ws_id = (ws_id >= 1 and ws_mon == dst_mon.name) and ws_id
-    or (dst_mon.active_workspace and tonumber(dst_mon.active_workspace.id))
-    or -1
-  local function move_window_silent(w_target)
-    if target_ws_id >= 1 then
-      hl.dispatch(hl.dsp.window.move({ workspace = tostring(target_ws_id), follow = false, window = w_target }))
-    else
-      hl.dispatch(hl.dsp.window.move({ monitor = dst_mon.name, window = w_target }))
-    end
-  end
-
-  if (window.fullscreen or 0) == 1 then
-    if not options.soft_maximize then
-      if need_monitor_move then
-        move_window_silent(window)
-        return true
-      end
-      return false
-    end
-    hl.dispatch(hl.dsp.window.fullscreen({ mode = "maximized", action = "unset", window = window }))
-  end
-
-  if need_monitor_move then
-    move_window_silent(window)
-  end
-
-  local target = hl.get_window("address:" .. addr) or window
-  geometry.place_window_in_outer_rect(target, dst_rect.x, dst_rect.y, dst_rect.w, dst_rect.h)
-  apply_relocated_state(addr, dst_rect, border, titlebar, preserve_normal)
-  return true
-end
-
-function M.move_to_monitor(window, direction)
-  if not window or not window.floating then
-    return false
-  end
-
-  local src_mon = window.monitor or hl.get_active_monitor()
-  local dst_mon = geometry.pick_adjacent_monitor(hl.get_monitors(), src_mon and src_mon.name, direction)
-  if not dst_mon or (src_mon and dst_mon.name == src_mon.name) then
-    return false
-  end
-
-  if on_before_snap then
-    on_before_snap(6)
-  end
-
-  local addr = window.address
-  if (window.fullscreen or 0) == 2 then
-    hl.dispatch(hl.dsp.window.move({ monitor = dst_mon.name, window = window }))
-    return true
-  end
-
-  local src_area = geometry.get_work_area(src_mon, options.gap_out, options.gap_in)
-  local dst_area = geometry.get_work_area(dst_mon, options.gap_out, options.gap_in)
-  if not src_area or not dst_area then
-    return false
-  end
-
-  local border, titlebar = geometry.get_window_frame_insets(window)
-  local outer = geometry.window_outer_rect(window, border, titlebar)
-  local zone_name = snap_current_zone[addr]
-  if not zone_name and (M.is_soft_maximized(window, src_area) or (window.fullscreen or 0) == 1) then
-    zone_name = "maximize"
-  end
-  local custom_zone = snap_custom_zone[addr]
-
-  local dst_rect = geometry.map_rect_between_areas(outer, src_area, dst_area, zone_name, custom_zone)
-  if not dst_rect then
-    return false
-  end
-
-  remap_restore_geom(addr, border, titlebar, src_area, dst_area)
-
-  if (window.fullscreen or 0) == 1 then
-    hl.dispatch(hl.dsp.window.fullscreen({ mode = "maximized", action = "unset", window = window }))
-  end
-
-  hl.dispatch(hl.dsp.window.move({ monitor = dst_mon.name, window = window }))
-  local moved = (addr and hl.get_window("address:" .. addr)) or window
-  geometry.place_window_in_outer_rect(moved, dst_rect.x, dst_rect.y, dst_rect.w, dst_rect.h)
-  hl.dispatch(hl.dsp.focus({ window = moved }))
-  hl.dispatch(hl.dsp.window.alter_zorder({ mode = "top", window = moved }))
-
-  apply_relocated_state(addr, dst_rect, border, titlebar)
-  return true
-end
-
--- Reposition a floating window that is stranded off-screen (e.g. after dock/undock or sleep) onto its active monitor.
-function M.rescue_window(window, monitors_opt, rescue_opts)
-  if not window or not window.address or not window.floating then
-    return false
-  end
-  if window.mapped == false or window.hidden == true or (window.fullscreen or 0) == 2 then
-    return false
-  end
-  local ws = window.workspace
-  if ws then
-    local ws_name = type(ws.name) == "string" and ws.name or ""
-    local ws_id = tonumber(ws.id)
-    if ws_name:match("^special:") or (ws_id and ws_id < 1) then
-      return false
-    end
-  end
-  if is_dragging_fn and is_dragging_fn() then
-    return false
-  end
-
-  local monitors = monitors_opt or hl.get_monitors()
-  local dst_mon = geometry.resolve_active_monitor_for_window(window, monitors, hl.get_active_monitor())
-  if not dst_mon then
-    return false
-  end
-  local dst_area = geometry.get_work_area(dst_mon, options.gap_out, options.gap_in)
-  if not dst_area then
-    return false
-  end
-
-  local border, titlebar = geometry.get_window_frame_insets(window)
-  local outer = geometry.window_outer_rect(window, border, titlebar)
-  local check_oversize = not (rescue_opts and rescue_opts.only_unreachable)
-  if not outer or not geometry.rect_needs_rescue(outer, dst_area, check_oversize) then
-    return false
-  end
-
-  local addr = window.address
-  local src_mon = geometry.find_containing_monitor(outer, monitors, dst_mon.name)
-  local src_area = src_mon and geometry.get_work_area(src_mon, options.gap_out, options.gap_in) or nil
-  local zone_name = snap_current_zone[addr]
-  if not zone_name and (window.fullscreen or 0) == 1 then
-    zone_name = "maximize"
-  end
-  local dst_rect = geometry.rescue_rect_to_area(outer, dst_area, zone_name, snap_custom_zone[addr], src_area)
-  if not dst_rect then
-    return false
-  end
-
-  return place_relocated_window(window, dst_mon, dst_area, src_area, dst_rect, border, titlebar, false)
-end
-
-function M.contain_window(window)
-  if not geometry.is_manageable_floating_window(window) or not window.address then
-    return false
-  end
-  if is_dragging_fn and is_dragging_fn() then
-    return false
-  end
-
-  local monitors = hl.get_monitors()
-  local dst_mon = geometry.resolve_active_monitor_for_window(window, monitors, hl.get_active_monitor())
-  if not dst_mon then
-    return false
-  end
-  local dst_area = geometry.get_work_area(dst_mon, options.gap_out, options.gap_in)
-  if not dst_area then
-    return false
-  end
-
-  local border, titlebar = geometry.get_window_frame_insets(window)
-  local outer = geometry.window_outer_rect(window, border, titlebar)
-  if not outer then
-    return false
-  end
-
-  local addr = window.address
-  if user_allow_overflow[addr] then
-    if not geometry.rect_needs_rescue(outer, dst_area, true)
-      and outer.y >= (dst_area.max_y or dst_area.y or 0) - 4 then
-      return false
-    end
-  end
-
-  local dst_rect = geometry.contain_rect_in_area(outer, dst_area, snap_current_zone[addr])
-  if not dst_rect then
-    contain_guard[addr] = nil
-    return false
-  end
-
-  local cur_sig = geom_sig(window)
-  local target_sig = string.format("%d:%d:%d:%d", dst_rect.x, dst_rect.y, dst_rect.w, dst_rect.h)
-  local guard = contain_guard[addr]
-  if guard and guard.target_sig == target_sig and (cur_sig == guard.pre_sig or cur_sig == guard.post_sig) and guard.count >= 2 then
-    return false
-  end
-
-  local ok = place_relocated_window(window, dst_mon, dst_area, nil, dst_rect, border, titlebar, true)
-  if ok then
-    user_allow_overflow[addr] = nil
-    local after = hl.get_window("address:" .. addr)
-    local post_sig = geom_sig(after)
-    local next_count = (guard and guard.target_sig == target_sig) and (guard.count + 1) or 1
-    contain_guard[addr] = {
-      target_sig = target_sig,
-      pre_sig = cur_sig,
-      post_sig = post_sig,
-      count = next_count,
-    }
-  end
-  return ok
-end
-
-local function unminimize_activated_window(window, target_mon_opt)
-  local addr = window and window.address
-  local ws = window and window.workspace
-  if not addr or not ws or ws.name ~= "special:minimized" or unminimizing[addr] then
-    return false
-  end
-
-  unminimizing[addr] = true
-  local m = target_mon_opt or hl.get_active_monitor()
-  local target_ws = m and m.active_workspace and tonumber(m.active_workspace.id) or -1
-  if target_ws < 1 then
-    for _, tag in ipairs(window.tags or {}) do
-      local origin = tostring(tag):match("^omarchy%-minimized%-from%-(%d+)$")
-      if origin and tonumber(origin) >= 1 then
-        target_ws = tonumber(origin)
-        break
-      end
-    end
-  end
-  if target_ws < 1 then
-    local aws = hl.get_active_workspace()
-    target_ws = aws and tonumber(aws.id) or -1
-  end
-  if target_ws < 1 then
-    unminimizing[addr] = nil
-    return false
-  end
-
-  show_desktop.restore_windows({ window }, target_ws)
-
-  local min_ws = hl.get_workspace and hl.get_workspace("special:minimized") or nil
-  if min_ws and min_ws.visible and hl.dsp and hl.dsp.workspace and hl.dsp.workspace.toggle_special then
-    pcall(hl.dispatch, hl.dsp.workspace.toggle_special("minimized"))
-  end
-
-  local cur = hl.get_window("address:" .. addr) or window
-  user_allow_overflow[addr] = nil
-  if not M.contain_window(cur) then
-    M.rescue_window(cur)
-  end
-  hl.dispatch(hl.dsp.focus({ window = "address:" .. addr }))
-  hl.dispatch(hl.dsp.window.alter_zorder({ mode = "top", window = "address:" .. addr }))
-
-  for _, delay in ipairs({ 40, 220 }) do
-    runtime.timer(function()
-      if delay == 40 then
-        unminimizing[addr] = nil
-      end
-      local w = hl.get_window("address:" .. addr)
-      if w then
-        M.contain_window(w)
-      end
-    end, { type = "oneshot", timeout = delay })
-  end
-  return true
-end
-
-function M.rescue_offscreen_windows()
-  if is_dragging_fn and is_dragging_fn() then
-    return 0
-  end
-  local prev_active = hl.get_active_window()
-  local prev_addr = prev_active and prev_active.address or nil
-  local monitors = hl.get_monitors()
-  local rescued = 0
-  for _, w in ipairs(hl.get_windows()) do
-    if M.rescue_window(w, monitors) then
-      rescued = rescued + 1
-    end
-  end
-  if rescued > 0 and prev_addr then
-    local cur_active = hl.get_active_window()
-    if (not cur_active or cur_active.address ~= prev_addr) and hl.get_window("address:" .. prev_addr) then
-      hl.dispatch(hl.dsp.focus({ window = "address:" .. prev_addr }))
-    end
-  end
-  return rescued
-end
-
-local function schedule_rescue()
-  rescue_seq = rescue_seq + 1
-  local seq = rescue_seq
-  runtime.timer(function()
-    if seq == rescue_seq then
-      M.rescue_offscreen_windows()
-    end
-  end, { type = "oneshot", timeout = 300 })
-  runtime.timer(function()
-    if seq == rescue_seq then
-      M.rescue_offscreen_windows()
-    end
-  end, { type = "oneshot", timeout = 1100 })
-end
+rescue.configure({
+  state = state,
+  options = options,
+  is_soft_maximized = M.is_soft_maximized,
+})
 
 function M.key_snap(dir)
   local w = hl.get_active_window()
@@ -790,6 +453,13 @@ function M.setup(opts, before_snap_cb, after_snap_cb, is_dragging_cb)
   on_before_snap = before_snap_cb
   on_after_snap = after_snap_cb
   is_dragging_fn = is_dragging_cb
+  rescue.configure({
+    state = state,
+    options = options,
+    is_soft_maximized = M.is_soft_maximized,
+    on_before_snap = before_snap_cb,
+    is_dragging_fn = is_dragging_cb,
+  })
 
   if runtime.is_live_compositor() then
     if not hooks_registered then
@@ -858,7 +528,7 @@ function M.setup(opts, before_snap_cb, after_snap_cb, is_dragging_cb)
 
       hl.on("window.active", function(window)
         if window and window.workspace and window.workspace.name == "special:minimized" then
-          unminimize_activated_window(window)
+          rescue.unminimize_activated_window(window)
           return
         end
         if not window or not window.floating then
@@ -891,7 +561,7 @@ function M.setup(opts, before_snap_cb, after_snap_cb, is_dragging_cb)
         if ws and ws.name == "special:minimized" then
           local act = hl.get_active_window()
           if act and act.workspace and act.workspace.name == "special:minimized" then
-            unminimize_activated_window(act, mon)
+            rescue.unminimize_activated_window(act, mon)
           end
         end
       end)
@@ -909,10 +579,10 @@ function M.setup(opts, before_snap_cb, after_snap_cb, is_dragging_cb)
         end, { type = "oneshot", timeout = 5 })
       end)
 
-      hl.on("monitor.added", schedule_rescue)
-      hl.on("monitor.removed", schedule_rescue)
-      hl.on("monitor.layout_changed", schedule_rescue)
-      hl.on("workspace.move_to_monitor", schedule_rescue)
+      hl.on("monitor.added", rescue.schedule_rescue)
+      hl.on("monitor.removed", rescue.schedule_rescue)
+      hl.on("monitor.layout_changed", rescue.schedule_rescue)
+      hl.on("workspace.move_to_monitor", rescue.schedule_rescue)
       hl.on("window.move_to_workspace", function(window)
         local addr = window and window.address
         if not addr then
@@ -936,7 +606,7 @@ function M.setup(opts, before_snap_cb, after_snap_cb, is_dragging_cb)
       end)
     end
 
-    schedule_rescue()
+    rescue.schedule_rescue()
 
     if options.soft_maximize then
       runtime.timer(function()

@@ -7,14 +7,6 @@ local M = {}
 local hooks_registered = false
 local apply_seq = 0
 
-local function helper_script_path()
-  local home = os.getenv("HOME") or ""
-  if home == "" then
-    return nil
-  end
-  return home .. "/.config/omarchy/plugins/riisager.windaase/windaase-config.py"
-end
-
 local function profiles_db_exists()
   local home = os.getenv("HOME") or ""
   if home == "" then
@@ -36,15 +28,10 @@ function M.apply_profile()
   if not profiles_db_exists() and any_monitor_enabled() then
     return false
   end
-  local helper = helper_script_path()
+  local helper = runtime.helper_script_path()
   if not helper then
     return false
   end
-  local f = io.open(helper, "r")
-  if not f then
-    return false
-  end
-  f:close()
   hl.exec_cmd("python3 " .. runtime.shell_quote(helper) .. " monitors-apply")
   return true
 end

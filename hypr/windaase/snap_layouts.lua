@@ -31,9 +31,7 @@ local hooks_registered = false
 local mouse_binds = {}
 local assist_esc_bind = nil
 
-local function bind_alive(kb)
-  return kb ~= nil and tostring(kb) ~= "HL.Keybind(expired)"
-end
+local bind_alive = runtime.bind_alive
 
 local function set_assist_esc_enabled(enabled)
   if bind_alive(assist_esc_bind) then

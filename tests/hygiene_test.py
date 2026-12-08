@@ -445,6 +445,26 @@ class HygieneTests(unittest.TestCase):
                         f"{rel}:{idx}: unused aliased QML import `{alias}`",
                     )
 
+    def test_i18n_has_no_unused_keys(self):
+        with open(os.path.join(REPO_ROOT, "i18n", "en.json"), "r", encoding="utf-8") as handle:
+            keys = sorted(json.load(handle).keys())
+
+        source_files = (
+            qml_files()
+            + glob.glob(os.path.join(REPO_ROOT, "*.js"))
+            + glob.glob(os.path.join(REPO_ROOT, "js", "*.js"))
+            + glob.glob(os.path.join(REPO_ROOT, "configlib", "*.py"))
+            + glob.glob(os.path.join(REPO_ROOT, "nautilus", "*.py"))
+        )
+        sources = []
+        for path in source_files:
+            with open(path, "r", encoding="utf-8") as handle:
+                sources.append(handle.read())
+        haystack = "\n".join(sources)
+
+        unused = [k for k in keys if k not in haystack]
+        self.assertEqual(unused, [], f"Unused i18n keys found: {unused}")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

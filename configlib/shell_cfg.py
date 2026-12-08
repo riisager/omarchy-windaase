@@ -330,10 +330,47 @@ def normalize_border_color(raw):
         return ""
     if val in ("none", "off", "transparent"):
         return "none"
-    match = re.fullmatch(r"#?([0-9a-f]{6})", val)
-    if match:
-        return f"#{match.group(1)}"
-    raise ValueError(f"Invalid border color: {raw!r} (expected 'theme', 'none', or #RRGGBB)")
+
+    parts = [p for p in re.split(r"[\s,]+", val) if p]
+    angle = None
+    if parts:
+        ang_match = re.fullmatch(r"([0-9]{1,3})deg", parts[-1])
+        if ang_match:
+            deg = int(ang_match.group(1))
+            if not (0 <= deg <= 360):
+                raise ValueError(f"Invalid border gradient angle: {parts[-1]!r} (expected 0deg..360deg)")
+            angle = deg % 360
+            parts.pop()
+
+    if len(parts) == 1 and angle is None:
+        match = re.fullmatch(r"#?([0-9a-f]{6})", parts[0])
+        if match:
+            return f"#{match.group(1)}"
+        raise ValueError(f"Invalid border color: {raw!r} (expected 'theme', 'none', #RRGGBB, or '#c1 #c2 [angle]deg')")
+
+    if not (2 <= len(parts) <= 4):
+        raise ValueError(f"Invalid border color: {raw!r} (expected 'theme', 'none', #RRGGBB, or 2-4 hex colors)")
+
+    colors = []
+    for tok in parts:
+        match = re.fullmatch(r"#?([0-9a-f]{6})", tok)
+        if not match:
+            raise ValueError(f"Invalid gradient stop color: {tok!r} (expected #RRGGBB)")
+        colors.append(f"#{match.group(1)}")
+
+    deg_final = 45 if angle is None else angle
+    return " ".join(colors) + f" {deg_final}deg"
+
+
+def format_hypr_border_lua_expr(val):
+    if val == "none":
+        return '"rgba(00000000)"'
+    if " " not in val:
+        return f'"rgb({val[1:]})"'
+    parts = val.split()
+    angle = int(parts[-1][:-3])
+    rgb_items = ", ".join(f'"rgb({c[1:]})"' for c in parts[:-1])
+    return f"{{ colors = {{ {rgb_items} }}, angle = {angle} }}"
 
 
 def cmd_border_color(args):
@@ -346,7 +383,7 @@ def cmd_border_color(args):
             pos_args.append(arg)
 
     if len(pos_args) != 1:
-        raise ValueError("Expected <theme|none|#RRGGBB> [--no-reload]")
+        raise ValueError("Expected <theme|none|#RRGGBB|gradient> [--no-reload]")
     val = normalize_border_color(pos_args[0])
 
     def _apply(data):
@@ -362,10 +399,10 @@ def cmd_border_color(args):
             if not val:
                 cmd = _hyprctl_cmd("reload")
             else:
-                hypr_col = "rgba(00000000)" if val == "none" else f"rgb({val[1:]})"
+                hypr_expr = format_hypr_border_lua_expr(val)
                 lua_code = (
-                    f'hl.config({{ general = {{ col = {{ active_border = "{hypr_col}" }} }}, '
-                    f'group = {{ col = {{ border_active = "{hypr_col}" }} }} }})'
+                    f"hl.config({{ general = {{ col = {{ active_border = {hypr_expr} }} }}, "
+                    f"group = {{ col = {{ border_active = {hypr_expr} }} }} }})"
                 )
                 cmd = _hyprctl_cmd("eval", lua_code)
             subprocess.run(

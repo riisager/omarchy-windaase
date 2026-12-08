@@ -948,10 +948,26 @@ do
   assert(windaase.resolve_border_color_value("none") == "rgba(00000000)")
   assert(windaase.resolve_border_color_value("") == nil)
   assert(windaase.resolve_border_color_value("bad") == nil)
+  assert(windaase.resolve_border_color_value("#112233 45deg") == nil)
+  assert(windaase.resolve_border_color_value("#111111 #222222 #333333 #444444 #555555 45deg") == nil)
+
+  local grad2 = windaase.resolve_border_color_value("#F97316 #EC4899 135deg")
+  assert(type(grad2) == "table" and grad2.angle == 135 and #grad2.colors == 2)
+  assert(grad2.colors[1] == "rgb(f97316)" and grad2.colors[2] == "rgb(ec4899)")
+
+  local grad3_default = windaase.resolve_border_color_value("#eab308 #f97316 #ef4444")
+  assert(type(grad3_default) == "table" and grad3_default.angle == 45 and #grad3_default.colors == 3)
+
+  local grad_wrap = windaase.resolve_border_color_value("#112233 #445566 360deg")
+  assert(type(grad_wrap) == "table" and grad_wrap.angle == 0)
 
   windaase.setup({ aero_snap = false, snap_layouts = false, snap_resize = false, alt_tab = false, active_border_color = "#22c55e" })
   assert(state.config["general.col.active_border"] == "rgb(22c55e)")
   assert(state.config["group.col.border_active"] == "rgb(22c55e)")
+
+  windaase.setup({ aero_snap = false, snap_layouts = false, snap_resize = false, alt_tab = false, active_border_color = "#f97316 #ec4899 90deg" })
+  assert(type(state.config["general.col.active_border"]) == "table")
+  assert(state.config["general.col.active_border"].angle == 90 and #state.config["general.col.active_border"].colors == 2)
 
   windaase.setup({ aero_snap = false, snap_layouts = false, snap_resize = false, alt_tab = false, active_border_color = "none" })
   assert(state.config["general.col.active_border"] == "rgba(00000000)")

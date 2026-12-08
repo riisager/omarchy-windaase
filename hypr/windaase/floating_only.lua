@@ -15,20 +15,6 @@ local sync_seq = 0
 local refloat_pending = {}
 local last_floating_geom = {}
 
-local function helper_script_path()
-  local home = os.getenv("HOME") or ""
-  if home == "" then
-    return nil
-  end
-  local path = home .. "/.config/omarchy/plugins/riisager.windaase/windaase-config.py"
-  local f = io.open(path, "r")
-  if not f then
-    return nil
-  end
-  f:close()
-  return path
-end
-
 local function read_file(path)
   local f = io.open(path, "r")
   if not f then
@@ -48,7 +34,7 @@ local function schedule_sync_workspace_state(ws_id, no_toast)
     if not enabled or seq ~= sync_seq then
       return
     end
-    local helper = helper_script_path()
+    local helper = runtime.helper_script_path()
     if not helper then
       return
     end

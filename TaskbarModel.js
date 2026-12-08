@@ -463,38 +463,6 @@ function parseHyprSettings(rawJson) {
   return out
 }
 
-var ACTIVE_BORDER_PRESETS = [
-  "#3b82f6",
-  "#06b6d4",
-  "#22c55e",
-  "#eab308",
-  "#f97316",
-  "#ef4444",
-  "#ec4899",
-  "#a855f7",
-  "#e2e8f0",
-  "#64748b"
-]
-
-function normalizeBorderColor(raw) {
-  var val = String(raw === undefined || raw === null ? "" : raw).trim().toLowerCase()
-  if (val === "" || val === "theme" || val === "default") return ""
-  if (val === "none" || val === "off" || val === "transparent") return "none"
-  var m = /^#?([0-9a-f]{6})$/.exec(val)
-  return m ? ("#" + m[1]) : null
-}
-
-function parseActiveBorderColor(rawJson) {
-  try {
-    var parsed = JSON.parse(String(rawJson || ""))
-    if (parsed && typeof parsed === "object" && !isArrayLike(parsed)) {
-      var norm = normalizeBorderColor(parsed.active_border_color)
-      return norm === null ? "" : norm
-    }
-  } catch (e) {}
-  return ""
-}
-
 var IDLE_DIM_PRESETS = [0, 1, 2, 5, 10]
 
 function normalizeIdleDimMinutes(raw) {
@@ -752,9 +720,6 @@ if (typeof module !== "undefined") {
     HYPR_OPTION_KEYS: HYPR_OPTION_KEYS,
     defaultHyprSettings: defaultHyprSettings,
     parseHyprSettings: parseHyprSettings,
-    ACTIVE_BORDER_PRESETS: ACTIVE_BORDER_PRESETS,
-    normalizeBorderColor: normalizeBorderColor,
-    parseActiveBorderColor: parseActiveBorderColor,
     IDLE_DIM_PRESETS: IDLE_DIM_PRESETS,
     normalizeIdleDimMinutes: normalizeIdleDimMinutes,
     parseIdleDimMinutes: parseIdleDimMinutes,
@@ -779,7 +744,8 @@ if (typeof module !== "undefined") {
       require("./js/BrowserProfiles.js"),
       require("./js/SnapLayoutMath.js"),
       require("./js/AppSearch.js"),
-      require("./js/WindowActions.js")
+      require("./js/WindowActions.js"),
+      require("./js/ColorMath.js")
     )
   } else {
     module.exports = _core

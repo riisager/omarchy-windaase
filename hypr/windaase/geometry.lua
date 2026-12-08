@@ -2,14 +2,11 @@
 -- helpers for Omarchy-windaase. Pure math helpers run standalone under plain Lua.
 
 local layouts_config = require("hypr.windaase.layouts_config")
+local runtime = require("hypr.windaase.runtime")
 
 local M = {}
 
--- Hyprland's Lua API exposes windows and monitors as sol2 userdata rather than plain tables.
-local function is_object(v)
-  local t = type(v)
-  return t == "table" or t == "userdata"
-end
+local is_object = runtime.is_object
 
 local function is_active_monitor(m)
   return is_object(m)
@@ -22,6 +19,8 @@ end
 local function overlap_len(a1, a2, b1, b2)
   return math.max(0, math.min(a2, b2) - math.max(a1, b1))
 end
+
+M.overlap_len = overlap_len
 
 local function clamp_num(val, lo, hi)
   if val < lo then

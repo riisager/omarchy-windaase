@@ -11,6 +11,7 @@ import "js/AppSearch.js" as AppSearch
 import "js/BrowserProfiles.js" as BrowserProfiles
 import "js/SnapLayoutMath.js" as SnapLayoutMath
 import "js/WindowActions.js" as WindowActions
+import "js/ColorMath.js" as ColorMath
 
 BarWidget {
   id: root
@@ -287,7 +288,7 @@ BarWidget {
       if (!root || root._destroyed) return
       if (!root.hoverPreview || root.draggingItem || root.menuKey.length > 0 || root.settingsOpen) return
       if (root.pickerKey.length > 0 && root.pickerTriggerMode !== "hover") return
-      if (root.bar && root.bar.activePopout && root.bar.activePopout !== pickerOwner) return
+      if (root.bar && root.bar.activePopout && root.bar.activePopout !== popouts.pickerOwner) return
       var key = root.hoverPreviewPendingKey
       var anchor = root.hoverPreviewPendingAnchor
       if (!key || !anchor) return
@@ -302,7 +303,7 @@ BarWidget {
     interval: 260
     onTriggered: {
       if (!root || root._destroyed) return
-      if (root.pickerKey.length > 0 && root.pickerTriggerMode === "hover" && !pickerCard.containsMouse && root.hoveredSlotKey !== root.pickerKey) {
+      if (root.pickerKey.length > 0 && root.pickerTriggerMode === "hover" && !popouts.pickerContainsMouse && root.hoveredSlotKey !== root.pickerKey) {
         root.pickerKey = ""
         root.pickerTriggerMode = "click"
       }
@@ -311,7 +312,7 @@ BarWidget {
 
   function applyHyprSettingsRaw(rawJson) {
     root.hyprSettings = TaskbarModel.parseHyprSettings(rawJson)
-    root.activeBorderColor = TaskbarModel.parseActiveBorderColor(rawJson)
+    root.activeBorderColor = ColorMath.parseActiveBorderColor(rawJson)
     root.idleDimMinutes = TaskbarModel.parseIdleDimMinutes(rawJson)
   }
 
@@ -332,7 +333,7 @@ BarWidget {
       } else {
         root.refreshNautilusMenuState()
       }
-      if (exitCode === 0) settingsCard.nautilusRestartNeeded = true
+      if (exitCode === 0) popouts.markNautilusRestartNeeded()
     }
   }
 
@@ -670,7 +671,7 @@ BarWidget {
   function scheduleHoverPreview(key, slot) {
     if (!root.hoverPreview || root.draggingItem || root.menuKey.length > 0 || root.settingsOpen) return
     if (root.pickerKey.length > 0 && root.pickerTriggerMode !== "hover") return
-    if (root.bar && root.bar.activePopout && root.bar.activePopout !== pickerOwner) return
+    if (root.bar && root.bar.activePopout && root.bar.activePopout !== popouts.pickerOwner) return
     hoverCloseTimer.stop()
     if (root.pickerKey === key && root.pickerTriggerMode === "hover") {
       hoverOpenTimer.stop()
@@ -683,9 +684,13 @@ BarWidget {
     hoverOpenTimer.restart()
   }
 
+  function stopHoverClose() {
+    hoverCloseTimer.stop()
+  }
+
   function scheduleHoverClose() {
     if (root.pickerKey.length === 0 || root.pickerTriggerMode !== "hover") return
-    if (pickerCard.containsMouse || root.hoveredSlotKey === root.pickerKey) return
+    if (popouts.pickerContainsMouse || root.hoveredSlotKey === root.pickerKey) return
     hoverCloseTimer.restart()
   }
 
@@ -708,6 +713,12 @@ BarWidget {
   function runConfigHelper(args) {
     if (!root.configScriptPath) return
     Util.execArgv(["python3", root.configScriptPath].concat(args))
+  }
+
+  function setNautilusMenuEnabled(enabled) {
+    if (!root.configScriptPath || nautilusMenuProc.running) return
+    nautilusMenuProc.command = ["python3", root.configScriptPath, "nautilus-menu", enabled ? "on" : "off"]
+    nautilusMenuProc.running = true
   }
 
   function openSettings(slot) {
@@ -849,146 +860,9 @@ BarWidget {
     }
   }
 
-  QtObject {
-    id: pickerOwner
-    function close() {
-      root.cancelHoverPreview()
-      root.pickerKey = ""
-      root.pickerTriggerMode = "click"
-    }
-  }
-
-  QtObject {
-    id: menuOwner
-    function close() { root.menuKey = "" }
-  }
-
-  WindowPickerCard {
-    id: pickerCard
-
-    readonly property var targetItem: root.pickerKey.length > 0 ? root.itemFor(root.pickerKey) : null
-
-    anchorItem: root.pickerAnchor || root
-    owner: pickerOwner
-    bar: root.bar
-    triggerMode: root.pickerTriggerMode
-    open: root.pickerKey.length > 0 && !!targetItem && targetItem.windows.length > 0
+  TaskbarPopouts {
+    id: popouts
+    taskbar: root
     strings: strings
-    item: targetItem
-    snapGroups: (open && targetItem) ? root.collectSnapGroupsForItem(targetItem) : []
-    fallbackLabel: targetItem ? root.labelFor(targetItem) : ""
-    appIconSource: targetItem ? root.iconFor(targetItem) : ""
-
-    onContainsMouseChanged: {
-      if (containsMouse) hoverCloseTimer.stop()
-      else root.scheduleHoverClose()
-    }
-    onWindowActivated: function(win) { root.activateWindow(win) }
-    onWindowClosed: function(win) { root.closeWindow(win) }
-    onWindowPinToggled: function(win) { root.togglePinWindow(win) }
-    onSnapGroupActivated: function(grp) { root.bringGroupForward(grp) }
-  }
-
-  AppMenuCard {
-    id: menuCard
-
-    readonly property var targetItem: root.menuKey.length > 0 ? root.itemFor(root.menuKey) : null
-    readonly property string targetAppKey: targetItem ? (targetItem.appKey || targetItem.key) : ""
-    readonly property bool isBrowser: !!BrowserProfiles.browserProfileSpec(targetAppKey, Commons.Color.home)
-    readonly property var pinTarget: TaskbarModel.targetWindowForPin(targetItem)
-
-    anchorItem: root.menuAnchor || root
-    owner: menuOwner
-    bar: root.bar
-    open: root.menuKey.length > 0 && !!targetItem
-    strings: strings
-    item: targetItem
-    appKey: targetAppKey
-    hasEntry: !!targetItem && !!root.entryFor(targetItem)
-    running: !!targetItem && targetItem.windows.length > 0
-    allMinimized: root.isItemAllMinimized(targetItem)
-    hasTiled: WindowActions.hasTiledWindow(targetItem && targetItem.windows)
-    canTogglePin: !!pinTarget
-    isPinnedOnTop: !!(pinTarget && pinTarget.pinned)
-    splitWindows: TaskbarModel.isAppUncombined(root.uncombinedApps, targetAppKey)
-    showProfiles: isBrowser && root.browserProfiles.length > 0
-    browserProfiles: root.browserProfiles
-
-    onProfileLaunched: function(dir) { root.launchBrowserProfile(targetItem, dir) }
-    onNewWindowRequested: root.launch(targetItem)
-    onMinimizeRequested: root.minimizeAll(targetItem)
-    onRestoreRequested: root.restoreAll(targetItem)
-    onFloatRequested: root.floatTiledWindows(targetItem)
-    onPinOnTopToggled: {
-      if (pinTarget) root.togglePinWindow(pinTarget)
-    }
-    onPinToggled: function(pinned) { root.setPinned(targetAppKey, pinned) }
-    onSplitWindowsToggled: root.updateWidgetSettings({
-      uncombine: TaskbarModel.toggleUncombineApp(root.uncombinedApps, targetAppKey)
-    })
-    onCloseRequested: root.quitItem(targetItem)
-    onDisplaySettingsRequested: {
-      root.openDisplaySettings()
-    }
-    onSettingsRequested: {
-      Qt.callLater(function() { if (root && !root._destroyed) root.openSettings(null) })
-    }
-  }
-
-  SettingsCard {
-    id: settingsCard
-
-    bar: root.bar
-    open: root.settingsOpen
-    onCloseRequested: root.settingsOpen = false
-    strings: strings
-    barSize: root.barSize
-    iconSize: root.iconSize
-    configuredIconSize: Number(root.configuredIconSize) || 0
-    windowFilter: root.windowFilter
-    showAppsButton: root.showAppsButton
-    twoLineClock: root.twoLineClock
-    hyprSettings: root.hyprSettings
-    activeBorderColor: root.activeBorderColor
-    idleDimMinutes: root.idleDimMinutes
-    companionInstalled: root.companionInstalled
-    companionInstallCmd: root.companionInstallCmd
-    nautilusMenuInstalled: root.nautilusMenuInstalled
-
-    onBarHeightRequested: function(px) { root.runConfigHelper(["bar-height", String(px)]) }
-    onIconSizeRequested: function(px) { root.updateWidgetSettings({ iconSize: px > 0 ? px : 0 }) }
-    onBarPositionRequested: function(pos) { if (pos === "top" || pos === "bottom") Util.execArgv(["omarchy", "bar", "position", pos]) }
-    onWindowFilterRequested: function(scope) { root.updateWidgetSettings({ windowFilter: TaskbarModel.normalizeWindowFilter(scope) }) }
-    onTwoLineClockToggled: function(enabled) {
-      root.twoLineClock = enabled
-      root.runConfigHelper(["two-line-clock", enabled ? "on" : "off"])
-    }
-    onShowAppsButtonToggled: function(enabled) { root.updateWidgetSettings({ showAppsButton: enabled }) }
-    onHyprOptionToggled: function(key, enabled) {
-      var next = TaskbarModel.parseHyprSettings(JSON.stringify(root.hyprSettings))
-      next[key] = enabled
-      root.hyprSettings = next
-      root.runConfigHelper(["hypr-set", key, enabled ? "true" : "false"])
-    }
-    onActiveBorderColorRequested: function(colorValue) {
-      var norm = TaskbarModel.normalizeBorderColor(colorValue)
-      if (norm === null) return
-      root.activeBorderColor = norm
-      root.runConfigHelper(["border-color", norm || "theme"])
-    }
-    onIdleDimMinutesRequested: function(minutes) {
-      var norm = TaskbarModel.normalizeIdleDimMinutes(minutes)
-      root.idleDimMinutes = norm
-      root.runConfigHelper(["idle-dim-minutes", String(norm)])
-      Commons.IpcRegistry.call("riisager.windaase", "setIdleDimMinutes", [norm])
-    }
-    onCopyInstallCommandRequested: Util.execArgv(["wl-copy", "--", root.companionInstallCmd])
-    onNautilusMenuToggled: function(enabled) {
-      if (!root.configScriptPath || nautilusMenuProc.running) return
-      nautilusMenuProc.command = ["python3", root.configScriptPath, "nautilus-menu", enabled ? "on" : "off"]
-      nautilusMenuProc.running = true
-    }
-    onRestartFilesRequested: Util.execArgv(["nautilus", "-q"])
-    onDisplaySetupRequested: root.openDisplaySettings()
   }
 }

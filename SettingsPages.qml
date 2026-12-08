@@ -31,7 +31,7 @@ Column {
   readonly property int maxIconPx: Math.max(16, root.barSize - 6)
   readonly property bool isAutoIcon: Number(root.configuredIconSize) <= 0
   readonly property int activeIconValue: isAutoIcon ? root.iconSize : Math.round(Number(root.configuredIconSize))
-  readonly property bool textInputFocused: borderHexField.activeFocus
+  readonly property bool textInputFocused: borderPicker.textInputFocused
 
   signal barHeightRequested(int px)
   signal iconSizeRequested(int px)
@@ -48,16 +48,12 @@ Column {
   signal displaySetupRequested()
 
   function syncBorderHexField() {
-    borderHexField.text = (root.activeBorderColor && root.activeBorderColor.indexOf("#") === 0)
-      ? root.activeBorderColor
-      : ""
+    borderPicker.syncFromValue()
   }
 
   function clearTextFocus() {
-    borderHexField.focus = false
+    borderPicker.clearTextFocus()
   }
-
-  onActiveBorderColorChanged: if (!borderHexField.activeFocus) syncBorderHexField()
 
   spacing: Style.spacing.md
 
@@ -295,135 +291,15 @@ Column {
       width: parent.width
     }
 
-    SettingsGroupCard {
-      id: borderCol
+    BorderColorPicker {
+      id: borderPicker
       width: parent.width
-      title: root.strings.t("settings.borderColor")
+      strings: root.strings
+      bar: root.bar
+      activeBorderColor: root.activeBorderColor
       cardEnabled: root.companionInstalled
-
-      readonly property string parsedBorderHex: {
-        var norm = TaskbarModel.normalizeBorderColor(borderHexField.text)
-        return (norm && norm.indexOf("#") === 0) ? norm : ""
-      }
-      readonly property string previewHex: parsedBorderHex
-        || ((root.activeBorderColor && root.activeBorderColor.indexOf("#") === 0) ? root.activeBorderColor : "")
-
-      RowLayout {
-        width: parent.width
-        spacing: Style.spacing.xs
-
-        Button {
-          text: root.strings.t("settings.borderColorTheme")
-          selected: root.activeBorderColor === ""
-          bordered: true
-          focusable: false
-          foreground: Commons.Color.menu.text
-          background: Commons.Color.menu.background
-          accent: Commons.Color.accent
-          fontSize: Style.font.caption
-          horizontalPadding: Style.spacing.md
-          verticalPadding: Style.space(4)
-          onClicked: root.activeBorderColorRequested("")
-        }
-
-        Button {
-          text: root.strings.t("settings.borderColorOff")
-          selected: root.activeBorderColor === "none"
-          bordered: true
-          focusable: false
-          foreground: Commons.Color.menu.text
-          background: Commons.Color.menu.background
-          accent: Commons.Color.accent
-          fontSize: Style.font.caption
-          horizontalPadding: Style.spacing.md
-          verticalPadding: Style.space(4)
-          onClicked: root.activeBorderColorRequested("none")
-        }
-
-        Item { Layout.fillWidth: true }
-      }
-
-      Flow {
-        width: parent.width
-        spacing: Style.spacing.sm
-
-        Repeater {
-          model: TaskbarModel.ACTIVE_BORDER_PRESETS
-
-          delegate: Rectangle {
-            required property string modelData
-            readonly property bool isCurrent: root.activeBorderColor === modelData
-
-            width: Style.space(26)
-            height: Style.space(26)
-            radius: Style.cornerRadius
-            color: modelData
-            border.width: isCurrent ? Math.max(2, Style.space(2)) : 1
-            border.color: isCurrent ? Commons.Color.menu.text : Util.alpha(Commons.Color.menu.text, 0.28)
-            scale: swatchMouse.containsMouse ? 1.08 : 1.0
-
-            Behavior on scale {
-              NumberAnimation { duration: Style.duration(100) }
-            }
-
-            MouseArea {
-              id: swatchMouse
-              anchors.fill: parent
-              hoverEnabled: true
-              cursorShape: Qt.PointingHandCursor
-              onClicked: root.activeBorderColorRequested(modelData)
-            }
-          }
-        }
-      }
-
-      RowLayout {
-        width: parent.width
-        spacing: Style.spacing.xs
-
-        Rectangle {
-          width: Style.space(24)
-          height: Style.space(24)
-          radius: Style.cornerRadius
-          color: borderCol.previewHex
-            ? borderCol.previewHex
-            : (root.activeBorderColor === "none" ? "transparent" : Commons.Color.accent)
-          opacity: (borderCol.previewHex || root.activeBorderColor === "none") ? 1.0 : 0.45
-          border.width: 1
-          border.color: Util.alpha(
-            Commons.Color.menu.text,
-            (root.activeBorderColor === "none" && !borderCol.previewHex) ? 0.55 : 0.35
-          )
-        }
-
-        TextField {
-          id: borderHexField
-          Layout.fillWidth: true
-          foreground: Commons.Color.menu.text
-          accent: Commons.Color.accent
-          placeholderText: "#7aa2f7"
-          maximumLength: 7
-          verticalPadding: Style.space(2)
-          onAccepted: {
-            if (borderCol.parsedBorderHex.length > 0) {
-              root.activeBorderColorRequested(borderCol.parsedBorderHex)
-            }
-          }
-        }
-
-        Button {
-          text: root.strings.t("display.apply")
-          bordered: true
-          focusable: false
-          enabled: borderCol.parsedBorderHex.length > 0 && borderCol.parsedBorderHex !== root.activeBorderColor
-          foreground: Commons.Color.menu.text
-          background: Commons.Color.menu.background
-          accent: Commons.Color.accent
-          fontSize: Style.font.caption
-          horizontalPadding: Style.spacing.sm
-          verticalPadding: Style.space(4)
-          onClicked: root.activeBorderColorRequested(borderCol.parsedBorderHex)
-        }
+      onActiveBorderColorRequested: function(colorValue) {
+        root.activeBorderColorRequested(colorValue)
       }
     }
   }

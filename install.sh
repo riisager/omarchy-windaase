@@ -98,6 +98,7 @@ else
      "${SCRIPT_DIR}/layouts.json" \
      "${SCRIPT_DIR}/TaskbarModel.js" \
      "${SCRIPT_DIR}/BarWidget.qml" \
+     "${SCRIPT_DIR}/TaskbarPopouts.qml" \
      "${SCRIPT_DIR}/AppsLauncherSlot.qml" \
      "${SCRIPT_DIR}/TaskbarSlot.qml" \
      "${SCRIPT_DIR}/WindowPickerCard.qml" \
@@ -105,6 +106,7 @@ else
      "${SCRIPT_DIR}/ProfileAvatar.qml" \
      "${SCRIPT_DIR}/SettingsCard.qml" \
      "${SCRIPT_DIR}/SettingsPages.qml" \
+     "${SCRIPT_DIR}/BorderColorPicker.qml" \
      "${SCRIPT_DIR}/SnapAssistCard.qml" \
      "${SCRIPT_DIR}/AltTabSwitcher.qml" \
      "${SCRIPT_DIR}/DisplaySettingsModal.qml" \

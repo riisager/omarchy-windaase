@@ -1,7 +1,11 @@
 -- Coupled Snap Resize seam-graph solver and edge-detection helpers.
 -- Pure math functions run standalone under plain Lua for tests.
 
+local geometry = require("hypr.windaase.geometry")
+
 local M = {}
+
+local overlap_len = geometry.overlap_len
 
 local DEFAULT_SPLIT_PRESETS = { 0.25, 0.35, 0.50, 0.65, 0.75 }
 
@@ -37,10 +41,6 @@ local function project_rect(rect, axis)
     return rect.x, rect.x + rect.w, rect.y, rect.y + rect.h
   end
   return rect.y, rect.y + rect.h, rect.x, rect.x + rect.w
-end
-
-local function overlap_len(a1, a2, b1, b2)
-  return math.max(0, math.min(a2, b2) - math.max(a1, b1))
 end
 
 local function uncovered_length(c1, c2, intervals)

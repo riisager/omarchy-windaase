@@ -742,8 +742,9 @@ function run() {
 
   const en = JSON.parse(fs.readFileSync(path.join(i18nDir, "en.json"), "utf8"));
   const enKeys = Object.keys(en).sort();
-  assert.strictEqual(enKeys.length, 112, "Expected 112 keys in en.json");
+  assert.strictEqual(enKeys.length, 115, "Expected 115 keys in en.json");
   assert.strictEqual(en["taskbar.floatWindow"], "Float window");
+  assert.strictEqual(en["settings.borderColorGradient"], "Gradient");
   assert.strictEqual(en["settings.snapResize"], "Snap Resize");
   assert.strictEqual(en["settings.borderColor"], "Window border color");
   assert.strictEqual(en["settings.idleDim"], "Dim screen when idle");
@@ -892,19 +893,43 @@ function run() {
   assert.strictEqual(probeMerged.changed, true);
   assert.strictEqual(probeMerged.merged["0x55"].dir, "Profile 1");
 
-  // Border color normalization & JSON parsing
+  // Border color normalization, multi-color gradient specs, HSV conversion, & JSON parsing
   assert.strictEqual(TaskbarModel.ACTIVE_BORDER_PRESETS.length, 10);
+  assert.strictEqual(TaskbarModel.ACTIVE_BORDER_GRADIENT_PRESETS.length, 6);
+  for (const gp of TaskbarModel.ACTIVE_BORDER_GRADIENT_PRESETS) {
+    assert.strictEqual(TaskbarModel.normalizeBorderColor(gp), gp);
+  }
   assert.strictEqual(TaskbarModel.normalizeBorderColor("#7AA2F7"), "#7aa2f7");
   assert.strictEqual(TaskbarModel.normalizeBorderColor("22c55e"), "#22c55e");
+  assert.strictEqual(TaskbarModel.normalizeBorderColor("#F97316 #EC4899"), "#f97316 #ec4899 45deg");
+  assert.strictEqual(TaskbarModel.normalizeBorderColor("#f97316, #ec4899, 135deg"), "#f97316 #ec4899 135deg");
+  assert.strictEqual(TaskbarModel.normalizeBorderColor("#112233 #445566 #778899 #aabbcc 360deg"), "#112233 #445566 #778899 #aabbcc 0deg");
+  assert.strictEqual(TaskbarModel.normalizeBorderColor("#112233 45deg"), null);
+  assert.strictEqual(TaskbarModel.normalizeBorderColor("#111111 #222222 #333333 #444444 #555555 45deg"), null);
+  assert.strictEqual(TaskbarModel.normalizeBorderColor("#112233 #445566 400deg"), null);
   assert.strictEqual(TaskbarModel.normalizeBorderColor("theme"), "");
   assert.strictEqual(TaskbarModel.normalizeBorderColor(""), "");
   assert.strictEqual(TaskbarModel.normalizeBorderColor("NONE"), "none");
   assert.strictEqual(TaskbarModel.normalizeBorderColor("red"), null);
   assert.strictEqual(TaskbarModel.normalizeBorderColor("#123"), null);
   assert.strictEqual(TaskbarModel.parseActiveBorderColor('{"active_border_color":"#ABCDEF"}'), "#abcdef");
+  assert.strictEqual(TaskbarModel.parseActiveBorderColor('{"active_border_color":"#F97316 #EC4899 90deg"}'), "#f97316 #ec4899 90deg");
   assert.strictEqual(TaskbarModel.parseActiveBorderColor('{"active_border_color":"none"}'), "none");
   assert.strictEqual(TaskbarModel.parseActiveBorderColor('{"active_border_color":"bad"}'), "");
   assert.strictEqual(TaskbarModel.parseActiveBorderColor("{broken"), "");
+
+  const gSpec = TaskbarModel.parseBorderSpec("#f97316 #ec4899 120deg");
+  assert.deepStrictEqual(gSpec, { mode: "gradient", colors: ["#f97316", "#ec4899"], angle: 120 });
+  assert.strictEqual(TaskbarModel.formatBorderSpec(["#f97316", "#ec4899"], 120), "#f97316 #ec4899 120deg");
+  assert.strictEqual(TaskbarModel.formatBorderSpec(["#3b82f6"], 90), "#3b82f6");
+
+  assert.strictEqual(TaskbarModel.hsvToHex(0, 1, 1), "#ff0000");
+  assert.strictEqual(TaskbarModel.hsvToHex(120, 1, 1), "#00ff00");
+  assert.strictEqual(TaskbarModel.hsvToHex(240, 1, 1), "#0000ff");
+  const hsvBack = TaskbarModel.hexToHsv("#3b82f6");
+  assert.strictEqual(TaskbarModel.hsvToHex(hsvBack.h, hsvBack.s, hsvBack.v), "#3b82f6");
+  const shifted = TaskbarModel.shiftHueHex("#3b82f6", 60);
+  assert.ok(/^#[0-9a-f]{6}$/.test(shifted) && shifted !== "#3b82f6");
 
   console.log("ALL TASKBAR MODEL & I18N TESTS PASSED");
 }

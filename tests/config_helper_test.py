@@ -1723,6 +1723,21 @@ class ConfigHelperTests(unittest.TestCase):
 
         with open(hypr_log, "w", encoding="utf-8") as handle:
             handle.write("")
+        res_grad = run_border("#F97316 #EC4899 135deg")
+        self.assertEqual(res_grad.returncode, 0, res_grad.stderr)
+        self.assertEqual(self.read_json(cfg_path).get("active_border_color"), "#f97316 #ec4899 135deg")
+        grad_calls = self.read_text(hypr_log).splitlines()
+        self.assertTrue(
+            any(
+                c.startswith("eval ")
+                and 'colors = { "rgb(f97316)", "rgb(ec4899)" }' in c
+                and "angle = 135" in c
+                for c in grad_calls
+            )
+        )
+
+        with open(hypr_log, "w", encoding="utf-8") as handle:
+            handle.write("")
         res_off = run_border("none")
         self.assertEqual(res_off.returncode, 0, res_off.stderr)
         self.assertEqual(self.read_json(cfg_path).get("active_border_color"), "none")
@@ -1749,7 +1764,7 @@ class ConfigHelperTests(unittest.TestCase):
         self.assertTrue(any(c.startswith("--instance 0 eval ") and 'active_border = "rgb(22c55e)"' in c for c in offline_calls))
         self.assertIn("--instance 0 reload", offline_calls)
 
-        for bad in ("red", "#123", "#gggggg"):
+        for bad in ("red", "#123", "#gggggg", "#112233 45deg", "#112233 #445566 400deg", "#111111 #222222 #333333 #444444 #555555"):
             self.assertNotEqual(run_border(bad).returncode, 0)
 
     def test_idle_dim_minutes_and_brightness_lifecycle(self):

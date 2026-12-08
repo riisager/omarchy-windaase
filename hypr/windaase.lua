@@ -38,14 +38,43 @@ function M.resolve_border_color_value(raw)
     return nil
   end
   local trimmed = raw:match("^%s*(.-)%s*$"):lower()
+  if trimmed == "" or trimmed == "theme" or trimmed == "default" then
+    return nil
+  end
   if trimmed == "none" or trimmed == "off" or trimmed == "transparent" then
     return "rgba(00000000)"
   end
-  local hex = trimmed:match("^#([0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f])$")
+  local hex = trimmed:match("^#?([0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f])$")
   if hex then
     return "rgb(" .. hex .. ")"
   end
-  return nil
+
+  local tokens = {}
+  for tok in trimmed:gmatch("[^%s,]+") do
+    tokens[#tokens + 1] = tok
+  end
+  local angle = nil
+  local deg_str = tokens[#tokens] and tokens[#tokens]:match("^([0-9]+)deg$") or nil
+  if deg_str then
+    local deg = tonumber(deg_str)
+    if not deg or deg < 0 or deg > 360 then
+      return nil
+    end
+    angle = deg % 360
+    tokens[#tokens] = nil
+  end
+  if #tokens < 2 or #tokens > 4 then
+    return nil
+  end
+  local colors = {}
+  for _, tok in ipairs(tokens) do
+    local c = tok:match("^#?([0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f])$")
+    if not c then
+      return nil
+    end
+    colors[#colors + 1] = "rgb(" .. c .. ")"
+  end
+  return { colors = colors, angle = angle or 45 }
 end
 
 local function load_user_config()

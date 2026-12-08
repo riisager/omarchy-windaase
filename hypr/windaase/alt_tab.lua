@@ -7,10 +7,8 @@ local show_desktop = require("hypr.windaase.show_desktop")
 
 local M = {}
 
-local function is_object(v)
-  local t = type(v)
-  return t == "table" or t == "userdata"
-end
+local is_object = runtime.is_object
+local bind_alive = runtime.bind_alive
 
 function M.order_windows(windows, active_addr)
   if not is_object(windows) then
@@ -86,10 +84,6 @@ local transient_binds = {}
 local release_binds = {}
 local destroy_hook_registered = false
 local active_hook_registered = false
-
-local function bind_alive(kb)
-  return kb ~= nil and tostring(kb) ~= "HL.Keybind(expired)"
-end
 
 local function write_state(tbl)
   if not runtime.is_live_compositor() then
