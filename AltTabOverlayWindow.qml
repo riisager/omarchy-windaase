@@ -25,9 +25,14 @@ Variants {
       required property var modelData
       screen: modelData
 
-      readonly property var monitor: Hyprland.monitorFor(screen)
-      readonly property string monitorName: monitor ? monitor.name : ""
-      readonly property bool activeOnScreen: root.altTabState.open && (
+      readonly property bool realScreen: !!screen
+        && screen.name !== "FALLBACK"
+        && screen.width > 0
+        && screen.height > 0
+      readonly property string monitorName: TaskbarModel.resolveScreenName(screen, modelData)
+      readonly property var monitor: TaskbarModel.findMonitorByName(Hyprland.monitors ? Hyprland.monitors.values : null, monitorName)
+        || (realScreen ? Hyprland.monitorFor(screen) : null)
+      readonly property bool activeOnScreen: altWin.realScreen && root.altTabState.open && (
         root.altTabState.monitor !== ""
           ? root.altTabState.monitor === monitorName
           : (Hyprland.focusedMonitor ? Hyprland.focusedMonitor.name === monitorName : screen === Quickshell.screens[0])
@@ -44,7 +49,7 @@ Variants {
         root.altTabState.selected
       )
       readonly property bool surfaceReady: altWin.backingWindowVisible
-        && !!screen
+        && altWin.realScreen
         && Math.abs(altWin.width - screen.width) <= 2
         && Math.abs(altWin.height - screen.height) <= 2
       readonly property bool shown: altWin.activeOnScreen && altWin.surfaceReady

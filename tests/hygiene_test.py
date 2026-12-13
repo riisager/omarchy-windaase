@@ -465,6 +465,20 @@ class HygieneTests(unittest.TestCase):
         unused = [k for k in keys if k not in haystack]
         self.assertEqual(unused, [], f"Unused i18n keys found: {unused}")
 
+    def test_qml_resolves_monitors_reactively(self):
+        offenders = []
+        pattern = re.compile(r"Hyprland\.monitors(?:\s*\?\s*Hyprland\.monitors)?\.values\b")
+        for path in qml_files():
+            with open(path, "r", encoding="utf-8") as fh:
+                cleaned = strip_qml_comments_and_strings(fh.read())
+            if "Hyprland.monitorFor(" in cleaned and not pattern.search(cleaned):
+                offenders.append(os.path.basename(path))
+        self.assertEqual(
+            offenders,
+            [],
+            f"QML files calling Hyprland.monitorFor() must also bind Hyprland.monitors.values reactively: {offenders}",
+        )
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

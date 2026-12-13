@@ -36,7 +36,12 @@ BarWidget {
   readonly property var barMonitor: {
     var win = root.QsWindow ? root.QsWindow.window : null
     var scr = win ? win.screen : null
-    return scr ? Hyprland.monitorFor(scr) : Hyprland.focusedMonitor
+    var scrName = TaskbarModel.resolveScreenName(scr, null)
+    var monitors = Hyprland.monitors ? Hyprland.monitors.values : null
+    if (scrName) {
+      return TaskbarModel.findMonitorByName(monitors, scrName) || Hyprland.monitorFor(scr)
+    }
+    return Hyprland.focusedMonitor
   }
   readonly property string barMonitorName: root.barMonitor && root.barMonitor.name ? String(root.barMonitor.name) : ""
   readonly property int barActiveWorkspaceId: root.barMonitor && root.barMonitor.activeWorkspace ? Number(root.barMonitor.activeWorkspace.id) : -1

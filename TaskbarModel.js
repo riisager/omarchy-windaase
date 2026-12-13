@@ -6,6 +6,36 @@ function isArrayLike(val) {
   return Boolean(val && typeof val === "object" && typeof val.length === "number")
 }
 
+function resolveScreenName(screen, fallbackScreen) {
+  var primary = screen && screen.name ? String(screen.name).trim() : ""
+  if (primary && primary !== "FALLBACK") {
+    if ((typeof screen.width !== "number" || screen.width > 0) && (typeof screen.height !== "number" || screen.height > 0)) {
+      return primary
+    }
+  }
+  var fallback = fallbackScreen && fallbackScreen.name ? String(fallbackScreen.name).trim() : ""
+  if (fallback && fallback !== "FALLBACK") {
+    if ((typeof fallbackScreen.width !== "number" || fallbackScreen.width > 0) && (typeof fallbackScreen.height !== "number" || fallbackScreen.height > 0)) {
+      return fallback
+    }
+  }
+  return ""
+}
+
+function findMonitorByName(monitors, screenName) {
+  var target = screenName ? String(screenName).trim() : ""
+  if (!target || target === "FALLBACK") return null
+  var list = isArrayLike(monitors)
+    ? monitors
+    : (monitors && isArrayLike(monitors.values) ? monitors.values : null)
+  if (!list) return null
+  for (var i = 0; i < list.length; i += 1) {
+    var m = list[i]
+    if (m && m.name && String(m.name) === target) return m
+  }
+  return null
+}
+
 function isMinimizedWorkspace(name) {
   return String(name || "") === MINIMIZED_WORKSPACE
 }
@@ -735,7 +765,9 @@ if (typeof module !== "undefined") {
     isItemUrgent: isItemUrgent,
     targetWindowForPin: targetWindowForPin,
     resolveIconSource: resolveIconSource,
-    resolveSelectedWindowIndex: resolveSelectedWindowIndex
+    resolveSelectedWindowIndex: resolveSelectedWindowIndex,
+    resolveScreenName: resolveScreenName,
+    findMonitorByName: findMonitorByName
   }
   if (typeof require === "function") {
     module.exports = Object.assign(

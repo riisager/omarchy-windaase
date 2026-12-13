@@ -5,6 +5,7 @@ import Quickshell.Wayland
 import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
+import "TaskbarModel.js" as TaskbarModel
 import "js/SnapLayoutMath.js" as SnapLayoutMath
 
 // Per-screen overlay for Snap Layouts pill bar, preview rect, Snap Assist, and Snap Resize divider.
@@ -34,14 +35,19 @@ Variants {
       required property var modelData
       screen: modelData
 
-      readonly property var monitor: Hyprland.monitorFor(screen)
-      readonly property string monitorName: monitor ? monitor.name : ""
-      readonly property bool activeOnScreen: root.snapState.open && root.snapState.monitor === monitorName
+      readonly property bool realScreen: !!screen
+        && screen.name !== "FALLBACK"
+        && screen.width > 0
+        && screen.height > 0
+      readonly property string monitorName: TaskbarModel.resolveScreenName(screen, modelData)
+      readonly property var monitor: TaskbarModel.findMonitorByName(Hyprland.monitors ? Hyprland.monitors.values : null, monitorName)
+        || (realScreen ? Hyprland.monitorFor(screen) : null)
+      readonly property bool activeOnScreen: win.realScreen && root.snapState.open && root.snapState.monitor === monitorName
       readonly property bool isClick: activeOnScreen && root.snapState.mode === "click"
       readonly property bool isAssist: activeOnScreen && root.snapState.mode === "assist"
       readonly property bool isResize: activeOnScreen && root.snapState.mode === "resize"
       readonly property bool surfaceReady: win.backingWindowVisible
-        && !!screen
+        && win.realScreen
         && Math.abs(win.width - screen.width) <= 2
         && Math.abs(win.height - screen.height) <= 2
       readonly property bool clickInteractive: win.isClick && win.surfaceReady

@@ -931,6 +931,21 @@ function run() {
   const shifted = TaskbarModel.shiftHueHex("#3b82f6", 60);
   assert.ok(/^#[0-9a-f]{6}$/.test(shifted) && shifted !== "#3b82f6");
 
+  // Reactive monitor and screen resolution helpers
+  assert.strictEqual(TaskbarModel.resolveScreenName({ name: "eDP-1", width: 1536, height: 960 }, null), "eDP-1");
+  assert.strictEqual(TaskbarModel.resolveScreenName({ name: "FALLBACK", width: 1920, height: 1080 }, { name: "DP-1", width: 2560, height: 1440 }), "DP-1");
+  assert.strictEqual(TaskbarModel.resolveScreenName({ name: "eDP-1", width: 0, height: 960 }, { name: "eDP-1", width: 1536, height: 960 }), "eDP-1");
+  assert.strictEqual(TaskbarModel.resolveScreenName({ name: "FALLBACK", width: 1920, height: 1080 }, { name: "FALLBACK", width: 0, height: 0 }), "");
+  assert.strictEqual(TaskbarModel.resolveScreenName(null, { name: "DP-2" }), "DP-2");
+
+  const edpMon = { id: 0, name: "eDP-1" };
+  const dpMon = { id: 1, name: "DP-1" };
+  assert.strictEqual(TaskbarModel.findMonitorByName([edpMon, dpMon], "DP-1"), dpMon);
+  assert.strictEqual(TaskbarModel.findMonitorByName({ values: [edpMon, dpMon] }, "eDP-1"), edpMon);
+  assert.strictEqual(TaskbarModel.findMonitorByName({ length: 1, 0: dpMon }, "DP-1"), dpMon);
+  assert.strictEqual(TaskbarModel.findMonitorByName([edpMon], "FALLBACK"), null);
+  assert.strictEqual(TaskbarModel.findMonitorByName([edpMon], "HDMI-A-1"), null);
+
   console.log("ALL TASKBAR MODEL & I18N TESTS PASSED");
 }
 

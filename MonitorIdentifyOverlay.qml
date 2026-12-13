@@ -5,6 +5,7 @@ import Quickshell.Wayland
 import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
+import "TaskbarModel.js" as TaskbarModel
 
 // Brief click-through screen number badges rendered when clicking "Identify".
 Variants {
@@ -21,14 +22,18 @@ Variants {
       required property var modelData
       screen: modelData
 
-      readonly property var mon: Hyprland.monitorFor(screen)
-      readonly property string monName: (screen && screen.name)
-        ? String(screen.name)
-        : ((modelData && modelData.name) ? String(modelData.name) : (mon ? String(mon.name || "") : ""))
+      readonly property bool realScreen: !!screen
+        && screen.name !== "FALLBACK"
+        && screen.width > 0
+        && screen.height > 0
+      readonly property string resolvedScreenName: TaskbarModel.resolveScreenName(screen, modelData)
+      readonly property var mon: TaskbarModel.findMonitorByName(Hyprland.monitors ? Hyprland.monitors.values : null, resolvedScreenName)
+        || (realScreen ? Hyprland.monitorFor(screen) : null)
+      readonly property string monName: resolvedScreenName || (mon && mon.name ? String(mon.name) : "")
       readonly property var info: root.identifyMap[monName] || null
-      readonly property bool activeOnScreen: root.identifyActive && !!info
+      readonly property bool activeOnScreen: idWin.realScreen && root.identifyActive && !!info
       readonly property bool surfaceReady: idWin.backingWindowVisible
-        && !!screen
+        && idWin.realScreen
         && Math.abs(idWin.width - screen.width) <= 2
         && Math.abs(idWin.height - screen.height) <= 2
       readonly property bool shown: idWin.activeOnScreen && idWin.surfaceReady
