@@ -7,11 +7,6 @@ import sys
 from .common import atomic_write, config_lock, is_live_user_home
 
 _FILE_CHOOSER_KEY = "org.freedesktop.impl.portal.FileChooser"
-_DEFAULT_PORTAL_TEMPLATE = """[preferred]
-default=hyprland;gtk
-org.freedesktop.impl.portal.FileChooser={value}
-org.freedesktop.impl.portal.Secret=gnome-keyring
-"""
 
 
 def portal_config_path(home_dir=None, config_home=None):
@@ -24,6 +19,56 @@ def portal_config_path(home_dir=None, config_home=None):
         home = os.path.abspath(os.path.expanduser(home_dir or "~"))
         base = os.path.join(home, ".config")
     return os.path.join(base, "xdg-desktop-portal", "hyprland-portals.conf")
+
+
+def _split_search_dirs(dirs_arg, env_name, default_dirs):
+    if dirs_arg is not None:
+        return [os.path.abspath(os.path.expanduser(d)) for d in dirs_arg if d]
+    if env_name in os.environ:
+        return [os.path.abspath(os.path.expanduser(d)) for d in os.environ[env_name].split(":") if d]
+    return list(default_dirs)
+
+
+def effective_portal_candidates(home_dir=None, config_home=None, config_dirs=None, data_dirs=None):
+    """Yield portals.conf candidate paths in xdg-desktop-portal precedence order."""
+    dest = portal_config_path(home_dir=home_dir, config_home=config_home)
+    user_dir = os.path.dirname(dest)
+    seen = set()
+
+    def _add_pair(portal_dir):
+        for fname in ("hyprland-portals.conf", "portals.conf"):
+            cand = os.path.join(portal_dir, fname)
+            if cand not in seen:
+                seen.add(cand)
+                yield cand
+
+    yield from _add_pair(user_dir)
+
+    for d in _split_search_dirs(config_dirs, "XDG_CONFIG_DIRS", ["/etc/xdg"]):
+        yield from _add_pair(os.path.join(d, "xdg-desktop-portal"))
+
+    if config_dirs is None and "XDG_CONFIG_DIRS" not in os.environ:
+        yield from _add_pair("/etc/xdg-desktop-portal")
+
+    for d in _split_search_dirs(data_dirs, "XDG_DATA_DIRS", ["/usr/local/share", "/usr/share"]):
+        yield from _add_pair(os.path.join(d, "xdg-desktop-portal"))
+
+
+def read_effective_portal_config(home_dir=None, config_home=None, config_dirs=None, data_dirs=None):
+    """Return contents of the first existing effective portals.conf file, or ''."""
+    for cand in effective_portal_candidates(
+        home_dir=home_dir,
+        config_home=config_home,
+        config_dirs=config_dirs,
+        data_dirs=data_dirs,
+    ):
+        if os.path.isfile(cand):
+            try:
+                with open(cand, "r", encoding="utf-8", errors="ignore") as handle:
+                    return handle.read()
+            except OSError:
+                continue
+    return ""
 
 
 def _parse_section_header(stripped_line):
@@ -74,7 +119,7 @@ def set_file_chooser_content(content, choice):
     entry = f"{_FILE_CHOOSER_KEY}={value}"
 
     if not content or not str(content).strip():
-        return _DEFAULT_PORTAL_TEMPLATE.format(value=value)
+        return f"[preferred]\n{entry}\n"
 
     lines = str(content).splitlines()
     out = []
@@ -152,13 +197,7 @@ def cmd_file_chooser(args):
     dest = portal_config_path()
 
     if action == "status":
-        raw = ""
-        if os.path.isfile(dest):
-            try:
-                with open(dest, "r", encoding="utf-8", errors="ignore") as handle:
-                    raw = handle.read()
-            except OSError:
-                raw = ""
+        raw = read_effective_portal_config()
         sys.stdout.write(f"{parse_file_chooser(raw)}\n")
         return
 
@@ -168,10 +207,11 @@ def cmd_file_chooser(args):
         if os.path.lexists(dest) and not os.path.isfile(dest):
             raise ValueError(f"Refusing to overwrite non-file entry at {dest}")
 
-        existing = ""
         if os.path.isfile(dest):
             with open(dest, "r", encoding="utf-8") as handle:
                 existing = handle.read()
+        else:
+            existing = read_effective_portal_config()
 
         updated = set_file_chooser_content(existing, action)
         atomic_write(dest, updated, mode=0o644)

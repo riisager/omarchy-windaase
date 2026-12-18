@@ -1906,6 +1906,8 @@ class ConfigHelperTests(unittest.TestCase):
     def test_file_chooser_portal_config_lifecycle_and_safety(self):
         env = self.env.copy()
         env.pop("XDG_CONFIG_HOME", None)
+        env["XDG_CONFIG_DIRS"] = ""
+        env["XDG_DATA_DIRS"] = ""
         env["WINDASE_SKIP_PORTAL_RESTART"] = "1"
 
         def run_fc(*args, custom_env=None):
@@ -1917,24 +1919,53 @@ class ConfigHelperTests(unittest.TestCase):
                 check=False,
             )
 
-        # Missing file defaults to gtk
+        # Missing config everywhere defaults to gtk
         res_st = run_fc("status")
         self.assertEqual(res_st.returncode, 0, res_st.stderr)
         self.assertEqual(res_st.stdout.strip(), "gtk")
 
-        # Creating hyprland-portals.conf from scratch for gtk and folio
+        # Creating hyprland-portals.conf when no system config exists must NOT fabricate default= or Secret=
         portal_conf = os.path.join(self.home, ".config", "xdg-desktop-portal", "hyprland-portals.conf")
         res_gtk = run_fc("gtk")
         self.assertEqual(res_gtk.returncode, 0, res_gtk.stderr)
-        self.assertIn("org.freedesktop.impl.portal.FileChooser=gtk", self.read_text(portal_conf))
-        self.assertIn("default=hyprland;gtk", self.read_text(portal_conf))
-        self.assertIn("org.freedesktop.impl.portal.Secret=gnome-keyring", self.read_text(portal_conf))
+        created_text = self.read_text(portal_conf)
+        self.assertEqual(created_text, "[preferred]\norg.freedesktop.impl.portal.FileChooser=gtk\n")
+        self.assertNotIn("default=", created_text)
+        self.assertNotIn("Secret=", created_text)
         self.assertEqual(run_fc("status").stdout.strip(), "gtk")
 
-        res_folio = run_fc("folio", "--no-restart")
+        # Removing user override and simulating system XDG_DATA_DIRS portals.conf preserves non-FileChooser entries
+        os.unlink(portal_conf)
+        sys_data = os.path.join(self.home, "sys-share")
+        sys_portal = os.path.join(sys_data, "xdg-desktop-portal", "hyprland-portals.conf")
+        os.makedirs(os.path.dirname(sys_portal), exist_ok=True)
+        with open(sys_portal, "w", encoding="utf-8") as handle:
+            handle.write(
+                "[preferred]\n"
+                "default=hyprland;kde\n"
+                "org.freedesktop.impl.portal.Secret=kwallet\n"
+            )
+        env_sys = env.copy()
+        env_sys["XDG_DATA_DIRS"] = sys_data
+        self.assertEqual(run_fc("status", custom_env=env_sys).stdout.strip(), "gtk")
+        res_folio = run_fc("folio", "--no-restart", custom_env=env_sys)
         self.assertEqual(res_folio.returncode, 0, res_folio.stderr)
-        self.assertIn("org.freedesktop.impl.portal.FileChooser=folio;gtk", self.read_text(portal_conf))
-        self.assertEqual(run_fc("status").stdout.strip(), "folio")
+        inherited_text = self.read_text(portal_conf)
+        self.assertIn("default=hyprland;kde\n", inherited_text)
+        self.assertIn("org.freedesktop.impl.portal.Secret=kwallet\n", inherited_text)
+        self.assertIn("org.freedesktop.impl.portal.FileChooser=folio;gtk\n", inherited_text)
+        self.assertEqual(run_fc("status", custom_env=env_sys).stdout.strip(), "folio")
+
+        # User portals.conf takes precedence over XDG_DATA_DIRS when hyprland-portals.conf is absent
+        os.unlink(portal_conf)
+        user_generic_portal = os.path.join(self.home, ".config", "xdg-desktop-portal", "portals.conf")
+        with open(user_generic_portal, "w", encoding="utf-8") as handle:
+            handle.write("[preferred]\ndefault=wlr;gtk\norg.freedesktop.impl.portal.FileChooser=folio;gtk\n")
+        self.assertEqual(run_fc("status", custom_env=env_sys).stdout.strip(), "folio")
+        self.assertEqual(run_fc("gtk", custom_env=env_sys).returncode, 0)
+        self.assertIn("default=wlr;gtk\n", self.read_text(portal_conf))
+        self.assertIn("org.freedesktop.impl.portal.FileChooser=gtk\n", self.read_text(portal_conf))
+        os.unlink(user_generic_portal)
 
         # Preserves comments, other sections, and deduplicates duplicate FileChooser lines
         with open(portal_conf, "w", encoding="utf-8") as handle:
