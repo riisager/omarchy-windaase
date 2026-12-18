@@ -600,7 +600,7 @@ Item {
             verticalPadding: Style.space(4)
             onClicked: {
               root.close()
-              Util.execArgv(["omarchy-launch-nautilus"])
+              Util.execArgv(["omarchy-launch-files"])
             }
           }
 

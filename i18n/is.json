@@ -113,5 +113,10 @@
   "settings.navSystem": "Orka og kerfi",
   "settings.groupWindowMode": "Gluggahamur",
   "settings.groupSnap": "Snap og útlit",
-  "settings.groupBehavior": "Fókus og flýtilyklar"
+  "settings.groupBehavior": "Fókus og flýtilyklar",
+  "settings.fileChooser": "Skráavalmynd",
+  "settings.fileChooserHint": "Veldu hvaða Opna/Vista-glugga forrit nota. GTK inniheldur sýnilegan hnapp fyrir nýja möppu.",
+  "settings.nightLight": "Næturljós",
+  "settings.nightLightGamma": "Kvölddeyfing (gamma)",
+  "settings.nightLightHint": "Dregur úr bláu ljósi með hyprsunset. 2500K–3200K með lægra gamma virkar best á kvöldin."
 }

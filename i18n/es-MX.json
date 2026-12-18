@@ -113,5 +113,10 @@
   "settings.navSystem": "Energía y sistema",
   "settings.groupWindowMode": "Modo de ventana",
   "settings.groupSnap": "Snap y diseños",
-  "settings.groupBehavior": "Enfoque y atajos"
+  "settings.groupBehavior": "Enfoque y atajos",
+  "settings.fileChooser": "Selector de archivos",
+  "settings.fileChooserHint": "Elige qué diálogo de Abrir/Guardar usan las aplicaciones. GTK incluye un botón visible de Nueva carpeta.",
+  "settings.nightLight": "Luz nocturna",
+  "settings.nightLightGamma": "Atenuación nocturna (gamma)",
+  "settings.nightLightHint": "Reduce la luz azul mediante hyprsunset. 2500K–3200K con menor gamma funciona mejor por la noche."
 }

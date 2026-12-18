@@ -742,7 +742,9 @@ function run() {
 
   const en = JSON.parse(fs.readFileSync(path.join(i18nDir, "en.json"), "utf8"));
   const enKeys = Object.keys(en).sort();
-  assert.strictEqual(enKeys.length, 115, "Expected 115 keys in en.json");
+  assert.strictEqual(enKeys.length, 120, "Expected 120 keys in en.json");
+  assert.strictEqual(en["settings.fileChooser"], "File chooser");
+  assert.strictEqual(en["settings.nightLight"], "Night light");
   assert.strictEqual(en["taskbar.floatWindow"], "Float window");
   assert.strictEqual(en["settings.borderColorGradient"], "Gradient");
   assert.strictEqual(en["settings.snapResize"], "Snap Resize");
@@ -945,6 +947,49 @@ function run() {
   assert.strictEqual(TaskbarModel.findMonitorByName({ length: 1, 0: dpMon }, "DP-1"), dpMon);
   assert.strictEqual(TaskbarModel.findMonitorByName([edpMon], "FALLBACK"), null);
   assert.strictEqual(TaskbarModel.findMonitorByName([edpMon], "HDMI-A-1"), null);
+
+  // Portal FileChooser config parsing
+  assert.strictEqual(TaskbarModel.parseFileChooserPortal(""), "gtk");
+  assert.strictEqual(TaskbarModel.parseFileChooserPortal("[preferred]\ndefault=hyprland;gtk\n"), "gtk");
+  assert.strictEqual(
+    TaskbarModel.parseFileChooserPortal("[preferred]\ndefault=hyprland;gtk\norg.freedesktop.impl.portal.FileChooser=folio;gtk\n"),
+    "folio"
+  );
+  assert.strictEqual(
+    TaskbarModel.parseFileChooserPortal("# comment\n[preferred]\norg.freedesktop.impl.portal.FileChooser = gtk\n"),
+    "gtk"
+  );
+  assert.strictEqual(
+    TaskbarModel.parseFileChooserPortal("[other]\norg.freedesktop.impl.portal.FileChooser=folio;gtk\n"),
+    "gtk"
+  );
+  assert.strictEqual(
+    TaskbarModel.parseFileChooserPortal("[preferred]\norg.freedesktop.impl.portal.FileChooser=kde;gtk\n"),
+    "custom"
+  );
+
+  // Night Light normalization and status parsing
+  assert.strictEqual(TaskbarModel.normalizeNightLightTemp("off"), 6500);
+  assert.strictEqual(TaskbarModel.normalizeNightLightTemp(0), 6500);
+  assert.strictEqual(TaskbarModel.normalizeNightLightTemp(6500), 6500);
+  assert.strictEqual(TaskbarModel.normalizeNightLightTemp(1200), 1800);
+  assert.strictEqual(TaskbarModel.normalizeNightLightTemp(2800), 2800);
+  assert.strictEqual(TaskbarModel.normalizeNightLightTemp(5950), 5900);
+  assert.strictEqual(TaskbarModel.normalizeNightLightGamma(30), 50);
+  assert.strictEqual(TaskbarModel.normalizeNightLightGamma(80), 80);
+  assert.strictEqual(TaskbarModel.normalizeNightLightGamma(120), 100);
+  assert.deepStrictEqual(
+    TaskbarModel.parseNightLightStatus('{"enabled":true,"temperature":2500,"gamma":80}'),
+    { enabled: true, temperature: 2500, gamma: 80 }
+  );
+  assert.deepStrictEqual(
+    TaskbarModel.parseNightLightStatus('{"enabled":false,"temperature":6500,"gamma":100}'),
+    { enabled: false, temperature: 6500, gamma: 100 }
+  );
+  assert.deepStrictEqual(
+    TaskbarModel.parseNightLightStatus("not-json"),
+    { enabled: false, temperature: 6500, gamma: 100 }
+  );
 
   console.log("ALL TASKBAR MODEL & I18N TESTS PASSED");
 }

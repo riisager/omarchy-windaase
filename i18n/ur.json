@@ -113,5 +113,10 @@
   "settings.navSystem": "توانائی اور سسٹم",
   "settings.groupWindowMode": "ونڈو موڈ",
   "settings.groupSnap": "اسنیپ اور لے آؤٹس",
-  "settings.groupBehavior": "فوکس اور شارٹ کٹس"
+  "settings.groupBehavior": "فوکس اور شارٹ کٹس",
+  "settings.fileChooser": "فائل چننے والا",
+  "settings.fileChooserHint": "منتخب کریں کہ ایپس کون سا کھولیں/محفوظ کریں ڈائیلاگ استعمال کریں۔ GTK میں ایک واضح نیا فولڈر بٹن شامل ہے۔",
+  "settings.nightLight": "نائٹ لائٹ",
+  "settings.nightLightGamma": "شام کی ڈمنگ (گاما)",
+  "settings.nightLightHint": "hyprsunset کے ذریعے نیلی روشنی کم کرتا ہے۔ شام میں کم گاما کے ساتھ 2500K–3200K بہترین کام کرتا ہے۔"
 }

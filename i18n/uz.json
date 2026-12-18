@@ -113,5 +113,10 @@
   "settings.navSystem": "Quvvat va Tizim",
   "settings.groupWindowMode": "Oyna rejimi",
   "settings.groupSnap": "Snap va Tartiblar",
-  "settings.groupBehavior": "Fokus va Tugmalar"
+  "settings.groupBehavior": "Fokus va Tugmalar",
+  "settings.fileChooser": "Fayl tanlagich",
+  "settings.fileChooserHint": "Ilovalar qaysi Ochish/Saqlash oynasidan foydalanishini tanlang. GTK koʻrinadigan Yangi papka tugmasini oʻz ichiga oladi.",
+  "settings.nightLight": "Tungi yorugʻlik",
+  "settings.nightLightGamma": "Kechki xiralashtirish (gamma)",
+  "settings.nightLightHint": "hyprsunset orqali koʻk nurni kamaytiradi. Kechqurun pastroq gamma bilan 2500K–3200K eng yaxshi ishlaydi."
 }

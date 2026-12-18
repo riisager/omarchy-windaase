@@ -113,5 +113,10 @@
   "settings.navSystem": "Strøm & System",
   "settings.groupWindowMode": "Vindusmodus",
   "settings.groupSnap": "Snap & Oppsett",
-  "settings.groupBehavior": "Fokus & Snarveier"
+  "settings.groupBehavior": "Fokus & Snarveier",
+  "settings.fileChooser": "Filvelger",
+  "settings.fileChooserHint": "Velg hvilken Åpne/Lagre-dialog apper bruker. GTK har en synlig Ny mappe-knapp.",
+  "settings.nightLight": "Nattlys",
+  "settings.nightLightGamma": "Kveldsdemping (gamma)",
+  "settings.nightLightHint": "Reduserer blått lys via hyprsunset. 2500K–3200K med lavere gamma fungerer best om kvelden."
 }

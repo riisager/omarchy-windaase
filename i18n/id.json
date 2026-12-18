@@ -113,5 +113,10 @@
   "settings.navSystem": "Daya & Sistem",
   "settings.groupWindowMode": "Mode jendela",
   "settings.groupSnap": "Snap & Tata Letak",
-  "settings.groupBehavior": "Fokus & Pintasan"
+  "settings.groupBehavior": "Fokus & Pintasan",
+  "settings.fileChooser": "Pemilih file",
+  "settings.fileChooserHint": "Pilih dialog Buka/Simpan yang digunakan aplikasi. GTK menyertakan tombol Folder Baru yang terlihat.",
+  "settings.nightLight": "Cahaya malam",
+  "settings.nightLightGamma": "Peredupan malam (gamma)",
+  "settings.nightLightHint": "Mengurangi cahaya biru melalui hyprsunset. 2500K–3200K dengan gamma lebih rendah paling efektif di malam hari."
 }

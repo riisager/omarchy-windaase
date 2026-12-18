@@ -113,5 +113,10 @@
   "settings.navSystem": "Захранване и система",
   "settings.groupWindowMode": "Режим на прозорците",
   "settings.groupSnap": "Snap и оформления",
-  "settings.groupBehavior": "Фокус и клавишни комбинации"
+  "settings.groupBehavior": "Фокус и клавишни комбинации",
+  "settings.fileChooser": "Избор на файлове",
+  "settings.fileChooserHint": "Изберете кой диалог за отваряне/запазване да използват приложенията. GTK включва видим бутон Нова папка.",
+  "settings.nightLight": "Нощна светлина",
+  "settings.nightLightGamma": "Вечерно затъмняване (гама)",
+  "settings.nightLightHint": "Намалява синята светлина чрез hyprsunset. 2500K–3200K с по-ниска гама действа най-добре вечер."
 }

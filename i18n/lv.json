@@ -113,5 +113,10 @@
   "settings.navSystem": "Enerģija un sistēma",
   "settings.groupWindowMode": "Logu režīms",
   "settings.groupSnap": "Snap un izkārtojumi",
-  "settings.groupBehavior": "Fokuss un saīsnes"
+  "settings.groupBehavior": "Fokuss un saīsnes",
+  "settings.fileChooser": "Failu atlasītājs",
+  "settings.fileChooserHint": "Izvēlieties, kuru Atvērt/Saglabāt dialogu lietotnes izmanto. GTK ietver redzamu pogu Jauna mape.",
+  "settings.nightLight": "Nakts gaisma",
+  "settings.nightLightGamma": "Vakara aptumšošana (gamma)",
+  "settings.nightLightHint": "Samazina zilo gaismu ar hyprsunset. Vakarā vislabāk darbojas 2500K–3200K ar zemāku gammu."
 }

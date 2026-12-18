@@ -10,7 +10,7 @@ import subprocess
 import sys
 import time
 
-from .common import atomic_write, config_lock, omarchy_dir
+from .common import atomic_write, config_lock, is_live_user_home, omarchy_dir
 
 MONITORS_BLOCK_BEGIN = "-- BEGIN OMARCHY-WINDAASE MONITORS"
 MONITORS_BLOCK_END = "-- END OMARCHY-WINDAASE MONITORS"
@@ -513,6 +513,60 @@ def _compute_gdk_scale(entries):
     return max(1, int(min_scale + 0.5))
 
 
+def _resolve_persist_mode(entry, raw_monitor):
+    mode = str(entry.get("mode") or "")
+    if mode != "preferred" and re.fullmatch(r"\d+x\d+(?:@\d+(?:\.\d+)?)?", mode):
+        return mode
+    if isinstance(raw_monitor, dict):
+        avail = dedupe_available_modes(raw_monitor.get("availableModes") or [])
+        for cand in avail:
+            if re.fullmatch(r"\d+x\d+(?:@\d+(?:\.\d+)?)?", cand):
+                return cand
+        w = int(raw_monitor.get("width") or 0)
+        h = int(raw_monitor.get("height") or 0)
+        hz = float(raw_monitor.get("refreshRate") or 0.0)
+        if w > 0 and h > 0:
+            return f"{w}x{h}@{hz:.2f}" if hz > 0 else f"{w}x{h}"
+    return ""
+
+
+def sync_omarchy_monitor_settings(entries, raw_by_name=None, persist_runner=None):
+    """Sync enabled monitor state to Omarchy's native monitor-persist store."""
+    if persist_runner is None:
+        if not is_live_user_home("WINDASE_SKIP_OMARCHY_PERSIST"):
+            return 0
+        if shutil.which("omarchy-hyprland-monitor-persist") is None:
+            return 0
+
+        def runner(argv):
+            try:
+                subprocess.run(argv, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=5, check=False)
+            except (FileNotFoundError, OSError, subprocess.TimeoutExpired):
+                pass
+    else:
+        runner = persist_runner
+
+    count = 0
+    raw_map = raw_by_name if isinstance(raw_by_name, dict) else {}
+    for e in entries or []:
+        if not isinstance(e, dict) or not e.get("enabled"):
+            continue
+        name = str(e.get("name") or "")
+        if not name or not CONNECTOR_NAME_RE.fullmatch(name):
+            continue
+        argv = [
+            "omarchy-hyprland-monitor-persist",
+            name,
+            _format_scale_str(e.get("scale", 1.0)),
+            _resolve_persist_mode(e, raw_map.get(name)),
+            f"{int(round(float(e.get('x', 0))))}x{int(round(float(e.get('y', 0))))}",
+            str(int(e.get("transform", 0)) % 8),
+        ]
+        runner(argv)
+        count += 1
+    return count
+
+
 def build_monitors_status(raw_monitors, home_dir=None, lid_paths=None):
     items, profile_id = resolve_monitor_match_keys(raw_monitors)
     db = _load_monitors_db(home_dir=home_dir)
@@ -619,7 +673,7 @@ def monitors_preview_action(raw_monitors, payload, home_dir=None, runtime_dir=No
     return {"ok": True, "revert": revert_entries}
 
 
-def monitors_commit_action(raw_monitors, payload, home_dir=None, runtime_dir=None, lid_paths=None, hypr_eval=_default_hyprctl_eval):
+def monitors_commit_action(raw_monitors, payload, home_dir=None, runtime_dir=None, lid_paths=None, hypr_eval=_default_hyprctl_eval, persist_runner=None):
     items, profile_id = resolve_monitor_match_keys(raw_monitors)
     items_by_key = {}
     raw_by_name = {}
@@ -678,6 +732,7 @@ def monitors_commit_action(raw_monitors, payload, home_dir=None, runtime_dir=Non
         sync_monitors_lua(monitors_lua_path(home_dir=home_dir), saved_desired, _compute_gdk_scale(runtime_desired))
 
     _eval_monitor_entries(runtime_desired, hypr_eval=hypr_eval, rescue=True)
+    sync_omarchy_monitor_settings(runtime_desired, raw_by_name=raw_by_name, persist_runner=persist_runner)
     return {"ok": True, "profileId": profile_id, "profileSaved": True}
 
 
@@ -739,7 +794,7 @@ def _entry_differs_from_live(desired, raw_live):
     return False
 
 
-def monitors_apply_action(raw_monitors, home_dir=None, runtime_dir=None, lid_paths=None, hypr_eval=_default_hyprctl_eval):
+def monitors_apply_action(raw_monitors, home_dir=None, runtime_dir=None, lid_paths=None, hypr_eval=_default_hyprctl_eval, persist_runner=None):
     lock_path = monitors_preview_lock_path(runtime_dir=runtime_dir, home_dir=home_dir)
     if os.path.exists(lock_path):
         try:
@@ -813,6 +868,7 @@ def monitors_apply_action(raw_monitors, home_dir=None, runtime_dir=None, lid_pat
     to_apply = [e for e in desired if _entry_differs_from_live(e, raw_by_name[e["name"]])]
     if to_apply:
         _eval_monitor_entries(to_apply, hypr_eval=hypr_eval, rescue=True)
+        sync_omarchy_monitor_settings(desired, raw_by_name=raw_by_name, persist_runner=persist_runner)
 
     # Apply live monitor rules only; writing monitors.lua here triggers Hyprland auto-reloads mid-hotplug.
     return {"ok": True, "applied": len(to_apply) > 0, "profileId": profile_id}

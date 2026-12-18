@@ -113,5 +113,10 @@
   "settings.navSystem": "電源とシステム",
   "settings.groupWindowMode": "ウィンドウモード",
   "settings.groupSnap": "スナップとレイアウト",
-  "settings.groupBehavior": "フォーカスとショートカット"
+  "settings.groupBehavior": "フォーカスとショートカット",
+  "settings.fileChooser": "ファイル選択ダイアログ",
+  "settings.fileChooserHint": "アプリが使用する開く/保存ダイアログを選択します。GTK には表示された「新しいフォルダー」ボタンがあります。",
+  "settings.nightLight": "夜間ライト",
+  "settings.nightLightGamma": "夜間の減光 (ガンマ)",
+  "settings.nightLightHint": "hyprsunset でブルーライトを軽減します。夜間は 2500K–3200K と低めのガンマの組み合わせが効果的です。"
 }

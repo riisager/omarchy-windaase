@@ -113,5 +113,10 @@
   "settings.navSystem": "Energia e Sistema",
   "settings.groupWindowMode": "Modo de janela",
   "settings.groupSnap": "Snap e Esquemas",
-  "settings.groupBehavior": "Foco e Atalhos"
+  "settings.groupBehavior": "Foco e Atalhos",
+  "settings.fileChooser": "Seletor de ficheiros",
+  "settings.fileChooserHint": "Escolha que janela Abrir/Guardar as aplicações utilizam. O GTK inclui um botão visível Nova pasta.",
+  "settings.nightLight": "Luz noturna",
+  "settings.nightLightGamma": "Escurecimento noturno (gama)",
+  "settings.nightLightHint": "Reduz a luz azul através do hyprsunset. 2500K–3200K com gama mais baixa funciona melhor à noite."
 }

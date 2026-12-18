@@ -113,5 +113,10 @@
   "settings.navSystem": "Energia i sistema",
   "settings.groupWindowMode": "Mode de finestra",
   "settings.groupSnap": "Snap i disposicions",
-  "settings.groupBehavior": "Enfocament i dreceres"
+  "settings.groupBehavior": "Enfocament i dreceres",
+  "settings.fileChooser": "Selector de fitxers",
+  "settings.fileChooserHint": "Trieu quin diàleg d'obre/desa fan servir les aplicacions. GTK inclou un botó visible de carpeta nova.",
+  "settings.nightLight": "Llum nocturna",
+  "settings.nightLightGamma": "Atenuació nocturna (gamma)",
+  "settings.nightLightHint": "Redueix la llum blava mitjançant hyprsunset. 2500K–3200K amb gamma més baixa funciona millor al vespre."
 }

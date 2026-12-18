@@ -59,6 +59,19 @@ from configlib.monitors import (  # noqa: E402
     validate_monitor_mode,
 )
 from configlib.nautilus_cfg import cmd_nautilus_menu  # noqa: E402
+from configlib.nightlight_cfg import (  # noqa: E402
+    cmd_nightlight,
+    normalize_nightlight_gamma,
+    normalize_nightlight_temp,
+    parse_hyprsunset_number,
+    query_nightlight_status,
+)
+from configlib.portal_cfg import (  # noqa: E402
+    cmd_file_chooser,
+    parse_file_chooser,
+    portal_config_path,
+    set_file_chooser_content,
+)
 from configlib.shell_cfg import (  # noqa: E402
     cleanup_shell_json_on_uninstall,
     cmd_bar_height,
@@ -93,6 +106,8 @@ def main(argv):
         "strip-hyprland-loader": cmd_strip_hyprland_loader,
         "browser-window-profiles": cmd_browser_window_profiles,
         "nautilus-menu": cmd_nautilus_menu,
+        "nightlight": cmd_nightlight,
+        "file-chooser": cmd_file_chooser,
         "monitors-status": cmd_monitors_status,
         "monitors-preview": cmd_monitors_preview,
         "monitors-commit": cmd_monitors_commit,

@@ -113,5 +113,10 @@
   "settings.navSystem": "Toide ja süsteem",
   "settings.groupWindowMode": "Aknarežiim",
   "settings.groupSnap": "Snap ja paigutused",
-  "settings.groupBehavior": "Fookus ja otseteed"
+  "settings.groupBehavior": "Fookus ja otseteed",
+  "settings.fileChooser": "Failivalija",
+  "settings.fileChooserHint": "Vali, millist Avamise/Salvestamise dialoogi rakendused kasutavad. GTK-l on nähtav nupp Uus kaust.",
+  "settings.nightLight": "Öövalgus",
+  "settings.nightLightGamma": "Õhtune hämardus (gamma)",
+  "settings.nightLightHint": "Vähendab sinist valgust hyprsunseti kaudu. 2500K–3200K madalama gammaga toimib õhtul kõige paremini."
 }

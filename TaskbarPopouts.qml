@@ -123,6 +123,11 @@ Item {
     companionInstalled: host.taskbar.companionInstalled
     companionInstallCmd: host.taskbar.companionInstallCmd
     nautilusMenuInstalled: host.taskbar.nautilusMenuInstalled
+    nautilusAvailable: host.taskbar.nautilusAvailable
+    fileChooser: host.taskbar.fileChooser
+    folioPortalAvailable: host.taskbar.folioPortalAvailable
+    nightLightTemp: host.taskbar.nightLightTemp
+    nightLightGamma: host.taskbar.nightLightGamma
 
     onBarHeightRequested: function(px) { host.taskbar.runConfigHelper(["bar-height", String(px)]) }
     onIconSizeRequested: function(px) { host.taskbar.updateWidgetSettings({ iconSize: px > 0 ? px : 0 }) }
@@ -153,6 +158,8 @@ Item {
     }
     onCopyInstallCommandRequested: Util.execArgv(["wl-copy", "--", host.taskbar.companionInstallCmd])
     onNautilusMenuToggled: function(enabled) { host.taskbar.setNautilusMenuEnabled(enabled) }
+    onFileChooserRequested: function(choice) { host.taskbar.setFileChooser(choice) }
+    onNightLightRequested: function(temp, gamma) { host.taskbar.setNightLight(temp, gamma) }
     onRestartFilesRequested: Util.execArgv(["nautilus", "-q"])
     onDisplaySetupRequested: host.taskbar.openDisplaySettings()
   }

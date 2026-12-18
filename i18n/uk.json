@@ -113,5 +113,10 @@
   "settings.navSystem": "Живлення та система",
   "settings.groupWindowMode": "Режим вікон",
   "settings.groupSnap": "Snap і макети",
-  "settings.groupBehavior": "Фокус і гарячі клавіші"
+  "settings.groupBehavior": "Фокус і гарячі клавіші",
+  "settings.fileChooser": "Вибір файлів",
+  "settings.fileChooserHint": "Виберіть діалог Відкрити/Зберегти для програм. У GTK є видима кнопка «Нова тека».",
+  "settings.nightLight": "Нічне світло",
+  "settings.nightLightGamma": "Вечірнє затемнення (гама)",
+  "settings.nightLightHint": "Зменшує синє світло через hyprsunset. Увечері найкраще працює 2500K–3200K із нижчою гамою."
 }

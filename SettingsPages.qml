@@ -25,6 +25,11 @@ Column {
   property bool companionInstalled: true
   property string companionInstallCmd: ""
   property bool nautilusMenuInstalled: false
+  property bool nautilusAvailable: false
+  property string fileChooser: "gtk"
+  property bool folioPortalAvailable: false
+  property int nightLightTemp: 6500
+  property int nightLightGamma: 100
   property bool copyDone: false
   property bool nautilusRestartNeeded: false
 
@@ -40,6 +45,8 @@ Column {
   signal twoLineClockToggled(bool enabled)
   signal showAppsButtonToggled(bool enabled)
   signal nautilusMenuToggled(bool enabled)
+  signal fileChooserRequested(string choice)
+  signal nightLightRequested(int temp, int gamma)
   signal restartFilesRequested()
   signal hyprOptionToggled(string key, bool enabled)
   signal activeBorderColorRequested(string colorValue)
@@ -302,6 +309,119 @@ Column {
         root.activeBorderColorRequested(colorValue)
       }
     }
+
+    SettingsGroupCard {
+      width: parent.width
+      title: root.strings.t("settings.nightLight")
+
+      RowLayout {
+        width: parent.width
+        spacing: Style.spacing.sm
+
+        Text {
+          Layout.fillWidth: true
+          textFormat: Text.PlainText
+          text: root.strings.t("settings.nightLight")
+          color: Commons.Color.menu.text
+          font.family: Style.font.family
+          font.pixelSize: Style.font.body
+          elide: Text.ElideRight
+        }
+
+        Text {
+          textFormat: Text.PlainText
+          text: Math.round(nightLightSlider.liveValue) >= 6000
+            ? root.strings.t("settings.idleDimOff")
+            : (String(Math.round(nightLightSlider.liveValue)) + "K"
+                + (root.nightLightGamma < 100 ? " \u00b7 " + String(root.nightLightGamma) + "%" : ""))
+          color: Commons.Color.menu.text
+          opacity: 0.75
+          font.family: Style.font.family
+          font.pixelSize: Style.font.caption
+        }
+      }
+
+      ModalButtonGroup {
+        width: parent.width
+        options: [
+          { value: "6500", label: root.strings.t("settings.idleDimOff") },
+          { value: "4000", label: "4000K" },
+          { value: "3200", label: "3200K" },
+          { value: "2500", label: "2500K" },
+          { value: "1900", label: "1900K" }
+        ]
+        value: String(root.nightLightTemp >= 1800 && root.nightLightTemp < 6000 ? Math.round(root.nightLightTemp) : 6500)
+        onChanged: function(val) {
+          var t = parseInt(val, 10)
+          if (isFinite(t)) root.nightLightRequested(t, t >= 6000 ? 100 : root.nightLightGamma)
+        }
+      }
+
+      ModalSlider {
+        id: nightLightSlider
+        width: parent.width
+        minimum: 1800
+        maximum: 6500
+        step: 100
+        value: root.nightLightTemp >= 1800 && root.nightLightTemp < 6000 ? Math.round(root.nightLightTemp) : 6500
+        onReleased: function(v) {
+          var t = Math.round(v)
+          root.nightLightRequested(t, t >= 6000 ? 100 : root.nightLightGamma)
+        }
+      }
+
+      RowLayout {
+        width: parent.width
+        spacing: Style.spacing.sm
+
+        Text {
+          Layout.fillWidth: true
+          textFormat: Text.PlainText
+          text: root.strings.t("settings.nightLightGamma")
+          color: Commons.Color.menu.text
+          font.family: Style.font.family
+          font.pixelSize: Style.font.body
+          elide: Text.ElideRight
+        }
+
+        Text {
+          textFormat: Text.PlainText
+          text: String(root.nightLightGamma) + "%"
+          color: Commons.Color.menu.text
+          opacity: 0.75
+          font.family: Style.font.family
+          font.pixelSize: Style.font.caption
+        }
+      }
+
+      ModalButtonGroup {
+        width: parent.width
+        options: [
+          { value: "100", label: "100%" },
+          { value: "90", label: "90%" },
+          { value: "80", label: "80%" },
+          { value: "70", label: "70%" }
+        ]
+        value: String(root.nightLightGamma)
+        onChanged: function(val) {
+          var g = parseInt(val, 10)
+          if (!isFinite(g)) return
+          var targetTemp = root.nightLightTemp < 6000 ? root.nightLightTemp : (g < 100 ? 3200 : 6500)
+          root.nightLightRequested(targetTemp, g)
+        }
+      }
+
+      Text {
+        width: parent.width
+        textFormat: Text.PlainText
+        wrapMode: Text.WordWrap
+        text: root.strings.t("settings.nightLightHint")
+        color: Commons.Color.menu.text
+        opacity: 0.68
+        font.family: Style.font.family
+        font.pixelSize: Style.font.caption
+      }
+    }
   }
 
   // TAB 4: Power & System
@@ -416,6 +536,38 @@ Column {
     }
 
     SettingsGroupCard {
+      visible: root.folioPortalAvailable
+      width: parent.width
+      title: root.strings.t("settings.fileChooser")
+
+      ModalButtonGroup {
+        width: parent.width
+        options: [
+          { value: "folio", label: "Folio" },
+          { value: "gtk", label: "GTK" }
+        ]
+        value: root.fileChooser
+        onChanged: function(val) {
+          if (val === "folio" || val === "gtk") {
+            root.fileChooserRequested(val)
+          }
+        }
+      }
+
+      Text {
+        width: parent.width
+        textFormat: Text.PlainText
+        wrapMode: Text.WordWrap
+        text: root.strings.t("settings.fileChooserHint")
+        color: Commons.Color.menu.text
+        opacity: 0.68
+        font.family: Style.font.family
+        font.pixelSize: Style.font.caption
+      }
+    }
+
+    SettingsGroupCard {
+      visible: root.nautilusAvailable
       width: parent.width
       title: root.strings.t("settings.sectionFiles")
 

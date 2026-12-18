@@ -113,5 +113,10 @@
   "settings.navSystem": "Kuryente at Sistema",
   "settings.groupWindowMode": "Mode ng window",
   "settings.groupSnap": "Snap at mga Layout",
-  "settings.groupBehavior": "Focus at mga Shortcut"
+  "settings.groupBehavior": "Focus at mga Shortcut",
+  "settings.fileChooser": "Tagapili ng file",
+  "settings.fileChooserHint": "Piliin kung aling Buksan/I-save na dialog ang gagamitin ng mga app. May nakikitang button na Bagong Folder ang GTK.",
+  "settings.nightLight": "Night light",
+  "settings.nightLightGamma": "Pagdilim sa gabi (gamma)",
+  "settings.nightLightHint": "Binabawasan ang asul na ilaw sa pamamagitan ng hyprsunset. Pinakamabisa ang 2500K–3200K na may mas mababang gamma sa gabi."
 }

@@ -1903,6 +1903,341 @@ class ConfigHelperTests(unittest.TestCase):
             self.assertNotEqual(self.run_helper(*bad_args).returncode, 0)
             self.assertEqual(self.read_text(victim), '{"keep":true}\n')
 
+    def test_file_chooser_portal_config_lifecycle_and_safety(self):
+        env = self.env.copy()
+        env.pop("XDG_CONFIG_HOME", None)
+        env["WINDASE_SKIP_PORTAL_RESTART"] = "1"
+
+        def run_fc(*args, custom_env=None):
+            return subprocess.run(
+                [sys.executable, SCRIPT_PATH, "file-chooser", *args],
+                env=custom_env or env,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+
+        # Missing file defaults to gtk
+        res_st = run_fc("status")
+        self.assertEqual(res_st.returncode, 0, res_st.stderr)
+        self.assertEqual(res_st.stdout.strip(), "gtk")
+
+        # Creating hyprland-portals.conf from scratch for gtk and folio
+        portal_conf = os.path.join(self.home, ".config", "xdg-desktop-portal", "hyprland-portals.conf")
+        res_gtk = run_fc("gtk")
+        self.assertEqual(res_gtk.returncode, 0, res_gtk.stderr)
+        self.assertIn("org.freedesktop.impl.portal.FileChooser=gtk", self.read_text(portal_conf))
+        self.assertIn("default=hyprland;gtk", self.read_text(portal_conf))
+        self.assertIn("org.freedesktop.impl.portal.Secret=gnome-keyring", self.read_text(portal_conf))
+        self.assertEqual(run_fc("status").stdout.strip(), "gtk")
+
+        res_folio = run_fc("folio", "--no-restart")
+        self.assertEqual(res_folio.returncode, 0, res_folio.stderr)
+        self.assertIn("org.freedesktop.impl.portal.FileChooser=folio;gtk", self.read_text(portal_conf))
+        self.assertEqual(run_fc("status").stdout.strip(), "folio")
+
+        # Preserves comments, other sections, and deduplicates duplicate FileChooser lines
+        with open(portal_conf, "w", encoding="utf-8") as handle:
+            handle.write(
+                "# user comment\n"
+                "[preferred]\n"
+                "default=hyprland;gtk\n"
+                "org.freedesktop.impl.portal.FileChooser=folio;gtk\n"
+                "org.freedesktop.impl.portal.FileChooser=gtk\n"
+                "org.freedesktop.impl.portal.Secret=gnome-keyring\n"
+                "\n"
+                "[custom]\n"
+                "foo=bar\n"
+            )
+        self.assertEqual(run_fc("gtk").returncode, 0)
+        updated = self.read_text(portal_conf)
+        self.assertIn("# user comment\n", updated)
+        self.assertIn("[custom]\nfoo=bar\n", updated)
+        self.assertEqual(updated.count("org.freedesktop.impl.portal.FileChooser="), 1)
+        self.assertIn("org.freedesktop.impl.portal.FileChooser=gtk\n", updated)
+
+        # Inserts into existing [preferred] without FileChooser= and detects custom backends
+        with open(portal_conf, "w", encoding="utf-8") as handle:
+            handle.write("[preferred]\ndefault=hyprland;gtk\n")
+        self.assertEqual(run_fc("folio").returncode, 0)
+        self.assertEqual(
+            self.read_text(portal_conf),
+            "[preferred]\norg.freedesktop.impl.portal.FileChooser=folio;gtk\ndefault=hyprland;gtk\n",
+        )
+
+        with open(portal_conf, "w", encoding="utf-8") as handle:
+            handle.write("[preferred]\norg.freedesktop.impl.portal.FileChooser=kde;gtk\n")
+        self.assertEqual(run_fc("status").stdout.strip(), "custom")
+
+        # Respects XDG_CONFIG_HOME
+        custom_xdg = os.path.join(self.home, "xdg-custom")
+        env_xdg = env.copy()
+        env_xdg["XDG_CONFIG_HOME"] = custom_xdg
+        self.assertEqual(run_fc("folio", custom_env=env_xdg).returncode, 0)
+        self.assertEqual(run_fc("status", custom_env=env_xdg).stdout.strip(), "folio")
+        self.assertTrue(os.path.isfile(os.path.join(custom_xdg, "xdg-desktop-portal", "hyprland-portals.conf")))
+
+        # Invalid arguments fail cleanly
+        self.assertNotEqual(run_fc("kde").returncode, 0)
+        self.assertNotEqual(run_fc().returncode, 0)
+        self.assertNotEqual(run_fc("gtk", "folio").returncode, 0)
+
+        # Symlink target must be refused
+        victim = os.path.join(self.home, "victim.conf")
+        with open(victim, "w", encoding="utf-8") as handle:
+            handle.write("[preferred]\nkeep=yes\n")
+        os.unlink(portal_conf)
+        os.symlink(victim, portal_conf)
+        self.assertNotEqual(run_fc("gtk").returncode, 0)
+        self.assertEqual(self.read_text(victim), "[preferred]\nkeep=yes\n")
+
+    def test_nightlight_persistence_status_restore_and_safety(self):
+        env = self.env.copy()
+        env["WINDASE_SKIP_HYPRSUNSET"] = "1"
+        cfg_path = os.path.join(self.omarchy_dir, "windaase.json")
+        marker_path = os.path.join(self.runtime_dir, "omarchy-windaase-nightlight-applied")
+
+        def run_nl(*args, custom_env=None):
+            return subprocess.run(
+                [sys.executable, SCRIPT_PATH, "nightlight", *args],
+                env=custom_env or env,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+
+        # Persist active temperature and gamma
+        res_set = run_nl("set", "2800", "80", "--no-apply")
+        self.assertEqual(res_set.returncode, 0, res_set.stderr)
+        data = self.read_json(cfg_path)
+        self.assertEqual(data.get("nightlight_temp"), 2800)
+        self.assertEqual(data.get("nightlight_gamma"), 80)
+        self.assertTrue(os.path.isfile(marker_path))
+
+        # Clamp low temperature to 1800K; off/6500 resets temp=0 and gamma=100
+        self.assertEqual(run_nl("set", "1200", "70", "--no-apply").returncode, 0)
+        self.assertEqual(self.read_json(cfg_path).get("nightlight_temp"), 1800)
+        self.assertEqual(self.read_json(cfg_path).get("nightlight_gamma"), 70)
+
+        self.assertEqual(run_nl("set", "off", "70", "--no-apply").returncode, 0)
+        self.assertEqual(self.read_json(cfg_path).get("nightlight_temp"), 0)
+        self.assertEqual(self.read_json(cfg_path).get("nightlight_gamma"), 100)
+
+        self.assertEqual(run_nl("set", "6500", "--no-apply").returncode, 0)
+        self.assertEqual(self.read_json(cfg_path).get("nightlight_temp"), 0)
+        self.assertEqual(self.read_json(cfg_path).get("nightlight_gamma"), 100)
+
+        # Validation failures
+        for bad in (("set", "-1"), ("set", "2800", "40"), ("set", "2800", "110"), ("set", "abc"), ("bogus",)):
+            self.assertNotEqual(run_nl(*bad).returncode, 0)
+
+        # Status probe with mocked hyprctl binary on PATH
+        bin_dir = os.path.join(self.home, "bin")
+        os.makedirs(bin_dir, exist_ok=True)
+        hyprctl_mock = os.path.join(bin_dir, "hyprctl")
+        state_file = os.path.join(self.home, "hyprsunset_mock.json")
+        with open(state_file, "w", encoding="utf-8") as handle:
+            json.dump({"rc": 0, "temp": 2800, "gamma": 80, "calls": []}, handle)
+        with open(hyprctl_mock, "w", encoding="utf-8") as handle:
+            handle.write(
+                "#!/usr/bin/env python3\n"
+                "import json, os, sys\n"
+                f"sf = {state_file!r}\n"
+                "st = json.load(open(sf))\n"
+                "st['calls'].append(sys.argv[1:])\n"
+                "if len(sys.argv) == 3 and sys.argv[1] == 'hyprsunset' and sys.argv[2] == 'temperature':\n"
+                "    json.dump(st, open(sf, 'w'))\n"
+                "    if st['rc'] != 0: sys.exit(st['rc'])\n"
+                "    print(st['temp'])\n"
+                "elif len(sys.argv) == 3 and sys.argv[1] == 'hyprsunset' and sys.argv[2] == 'gamma':\n"
+                "    json.dump(st, open(sf, 'w'))\n"
+                "    if st['rc'] != 0: sys.exit(st['rc'])\n"
+                "    print(st['gamma'])\n"
+                "else:\n"
+                "    if len(sys.argv) == 4 and sys.argv[1] == 'hyprsunset' and sys.argv[2] == 'temperature':\n"
+                "        st['temp'] = int(sys.argv[3])\n"
+                "    elif len(sys.argv) == 4 and sys.argv[1] == 'hyprsunset' and sys.argv[2] == 'gamma':\n"
+                "        st['gamma'] = int(sys.argv[3])\n"
+                "    json.dump(st, open(sf, 'w'))\n"
+            )
+        os.chmod(hyprctl_mock, 0o755)
+
+        pgrep_mock = os.path.join(bin_dir, "pgrep")
+        with open(pgrep_mock, "w", encoding="utf-8") as handle:
+            handle.write("#!/bin/sh\nexit 0\n")
+        os.chmod(pgrep_mock, 0o755)
+
+        omarchy_shell_mock = os.path.join(bin_dir, "omarchy-shell")
+        with open(omarchy_shell_mock, "w", encoding="utf-8") as handle:
+            handle.write("#!/bin/sh\nexit 0\n")
+        os.chmod(omarchy_shell_mock, 0o755)
+
+        env_mock = env.copy()
+        env_mock["PATH"] = f"{bin_dir}:{env_mock.get('PATH', '')}"
+
+        res_st1 = run_nl("status", custom_env=env_mock)
+        self.assertEqual(res_st1.returncode, 0, res_st1.stderr)
+        self.assertEqual(json.loads(res_st1.stdout), {"enabled": True, "temperature": 2800, "gamma": 80})
+
+        with open(state_file, "w", encoding="utf-8") as handle:
+            json.dump({"rc": 0, "temp": 6500, "gamma": 100, "calls": []}, handle)
+        self.assertEqual(
+            json.loads(run_nl("status", custom_env=env_mock).stdout),
+            {"enabled": False, "temperature": 6500, "gamma": 100},
+        )
+
+        with open(state_file, "w", encoding="utf-8") as handle:
+            json.dump({"rc": 1, "temp": 0, "gamma": 100, "calls": []}, handle)
+        self.assertEqual(
+            json.loads(run_nl("status", custom_env=env_mock).stdout),
+            {"enabled": False, "temperature": 6500, "gamma": 100},
+        )
+
+        # Verify apply_nightlight_live drives mocked hyprctl for active and off states
+        from configlib import nightlight_cfg
+
+        old_path = os.environ.get("PATH", "")
+        try:
+            os.environ["PATH"] = f"{bin_dir}:{old_path}"
+            with open(state_file, "w", encoding="utf-8") as handle:
+                json.dump({"rc": 0, "temp": 4000, "gamma": 100, "calls": []}, handle)
+            nightlight_cfg.apply_nightlight_live(2500, 80)
+            st_after_on = self.read_json(state_file)
+            self.assertEqual(st_after_on["temp"], 2500)
+            self.assertEqual(st_after_on["gamma"], 80)
+
+            nightlight_cfg.apply_nightlight_live(0, 100)
+            st_after_off = self.read_json(state_file)
+            self.assertEqual(st_after_off["temp"], 6500)
+            self.assertEqual(st_after_off["gamma"], 100)
+            self.assertIn(["hyprsunset", "identity"], st_after_off["calls"])
+        finally:
+            os.environ["PATH"] = old_path
+
+        # restore-session creates marker once and is idempotent
+        os.unlink(marker_path)
+        self.assertEqual(run_nl("restore-session").returncode, 0)
+        self.assertTrue(os.path.isfile(marker_path))
+        self.assertEqual(run_nl("restore-session").returncode, 0)
+
+        # Symlinked windaase.json must be refused
+        victim = os.path.join(self.home, "nl_victim.json")
+        with open(victim, "w", encoding="utf-8") as handle:
+            handle.write('{"keep":true}\n')
+        os.unlink(cfg_path)
+        os.symlink(victim, cfg_path)
+        self.assertNotEqual(run_nl("set", "2500", "80", "--no-apply").returncode, 0)
+        self.assertEqual(self.read_text(victim), '{"keep":true}\n')
+
+    def test_monitor_commit_and_apply_sync_omarchy_persist(self):
+        from configlib.monitors import monitors_apply_action, monitors_commit_action
+
+        raw_monitors = [
+            {
+                "name": "eDP-1",
+                "description": "BOE Internal",
+                "width": 1920,
+                "height": 1200,
+                "refreshRate": 60.0,
+                "x": 0,
+                "y": 0,
+                "scale": 1.0,
+                "transform": 0,
+                "disabled": False,
+                "availableModes": ["1920x1200@60.00Hz", "1680x1050@60.00Hz"],
+            },
+            {
+                "name": "DP-1",
+                "description": "Dell Inc. DELL U2723QE ABC123",
+                "width": 2560,
+                "height": 1440,
+                "refreshRate": 60.0,
+                "x": 0,
+                "y": 0,
+                "scale": 1.0,
+                "transform": 0,
+                "disabled": False,
+                "availableModes": ["2560x1440@60.00Hz", "1920x1080@60.00Hz"],
+            },
+        ]
+
+        # Open lid path with no closed flag
+        open_lid = os.path.join(self.home, "lid_open")
+        with open(open_lid, "w", encoding="utf-8") as handle:
+            handle.write("state: open\n")
+
+        payload = {
+            "monitors": [
+                {
+                    "name": "eDP-1",
+                    "enabled": True,
+                    "mode": "preferred",
+                    "x": 2560,
+                    "y": 0,
+                    "scale": 1.25,
+                    "transform": 0,
+                },
+                {
+                    "name": "DP-1",
+                    "enabled": False,
+                    "mode": "2560x1440@60.00",
+                    "x": 0,
+                    "y": 0,
+                    "scale": 1.0,
+                    "transform": 0,
+                },
+            ]
+        }
+
+        persist_calls = []
+        eval_calls = []
+        monitors_commit_action(
+            raw_monitors,
+            payload,
+            home_dir=self.home,
+            runtime_dir=self.runtime_dir,
+            lid_paths=[open_lid],
+            hypr_eval=eval_calls.append,
+            persist_runner=persist_calls.append,
+        )
+        self.assertEqual(
+            persist_calls,
+            [["omarchy-hyprland-monitor-persist", "eDP-1", "1.25", "1920x1200@60.00", "2560x0", "0"]],
+        )
+
+        # monitors_apply_action syncs persist when live monitors differ from saved profile
+        apply_persist_diff = []
+        res_diff = monitors_apply_action(
+            raw_monitors,
+            home_dir=self.home,
+            runtime_dir=self.runtime_dir,
+            lid_paths=[open_lid],
+            hypr_eval=eval_calls.append,
+            persist_runner=apply_persist_diff.append,
+        )
+        self.assertTrue(res_diff.get("applied"))
+        self.assertEqual(
+            apply_persist_diff,
+            [["omarchy-hyprland-monitor-persist", "eDP-1", "1.25", "1920x1200@60.00", "2560x0", "0"]],
+        )
+
+        # monitors_apply_action does not call persist when live monitors already match
+        matching_monitors = [
+            dict(raw_monitors[0], x=2560, y=0, scale=1.25, transform=0, disabled=False),
+            dict(raw_monitors[1], disabled=True),
+        ]
+        apply_persist_match = []
+        res_match = monitors_apply_action(
+            matching_monitors,
+            home_dir=self.home,
+            runtime_dir=self.runtime_dir,
+            lid_paths=[open_lid],
+            hypr_eval=eval_calls.append,
+            persist_runner=apply_persist_match.append,
+        )
+        self.assertFalse(res_match.get("applied"))
+        self.assertEqual(apply_persist_match, [])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

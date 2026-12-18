@@ -113,5 +113,10 @@
   "settings.navSystem": "மின்சாரம் & கணினி",
   "settings.groupWindowMode": "சாளரப் பயன்முறை",
   "settings.groupSnap": "Snap & அமைப்புகள்",
-  "settings.groupBehavior": "கவனம் & குறுக்குவழிகள்"
+  "settings.groupBehavior": "கவனம் & குறுக்குவழிகள்",
+  "settings.fileChooser": "கோப்புத் தேர்வி",
+  "settings.fileChooserHint": "பயன்பாடுகள் எந்த திற/சேமி உரையாடலைப் பயன்படுத்த வேண்டும் என்பதைத் தேர்ந்தெடுக்கவும். GTK இல் புதிய கோப்புறை பொத்தான் தெரியும்.",
+  "settings.nightLight": "இரவு ஒளி",
+  "settings.nightLightGamma": "மாலை மங்கலாக்கம் (காமா)",
+  "settings.nightLightHint": "hyprsunset வழியாக நீல ஒளியைக் குறைக்கிறது. மாலையில் குறைந்த காமாவுடன் 2500K–3200K சிறப்பாக செயல்படும்."
 }

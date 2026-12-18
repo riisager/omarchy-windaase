@@ -113,5 +113,10 @@
   "settings.navSystem": "पावर और सिस्टम",
   "settings.groupWindowMode": "विंडो मोड",
   "settings.groupSnap": "स्नैप और लेआउट",
-  "settings.groupBehavior": "फ़ोकस और शॉर्टकट"
+  "settings.groupBehavior": "फ़ोकस और शॉर्टकट",
+  "settings.fileChooser": "फ़ाइल चयनकर्ता",
+  "settings.fileChooserHint": "चुनें कि ऐप्स कौन सा खोलें/सहेजें संवाद उपयोग करें। GTK में एक दृश्यमान नया फ़ोल्डर बटन शामिल है।",
+  "settings.nightLight": "नाइट लाइट",
+  "settings.nightLightGamma": "शाम की डिमिंग (गामा)",
+  "settings.nightLightHint": "hyprsunset के माध्यम से नीली रोशनी कम करता है। शाम को कम गामा के साथ 2500K–3200K सबसे अच्छा काम करता है।"
 }

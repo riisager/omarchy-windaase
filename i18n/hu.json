@@ -113,5 +113,10 @@
   "settings.navSystem": "Energia és rendszer",
   "settings.groupWindowMode": "Ablakmód",
   "settings.groupSnap": "Snap és elrendezések",
-  "settings.groupBehavior": "Fókusz és gyorsbillentyűk"
+  "settings.groupBehavior": "Fókusz és gyorsbillentyűk",
+  "settings.fileChooser": "Fájlválasztó",
+  "settings.fileChooserHint": "Válassza ki, melyik Megnyitás/Mentés párbeszédablakot használják az alkalmazások. A GTK tartalmaz egy látható Új mappa gombot.",
+  "settings.nightLight": "Éjszakai fény",
+  "settings.nightLightGamma": "Esti halványítás (gamma)",
+  "settings.nightLightHint": "Csökkenti a kék fényt a hyprsunset segítségével. Este a 2500K–3200K alacsonyabb gammával működik a legjobban."
 }

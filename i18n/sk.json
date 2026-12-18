@@ -113,5 +113,10 @@
   "settings.navSystem": "Napájanie a systém",
   "settings.groupWindowMode": "Režim okien",
   "settings.groupSnap": "Snap a rozloženia",
-  "settings.groupBehavior": "Zameranie a skratky"
+  "settings.groupBehavior": "Zameranie a skratky",
+  "settings.fileChooser": "Výber súborov",
+  "settings.fileChooserHint": "Vyberte, aký dialóg Otvoriť/Uložiť používajú aplikácie. GTK obsahuje viditeľné tlačidlo Nový priečinok.",
+  "settings.nightLight": "Nočné svetlo",
+  "settings.nightLightGamma": "Večerné stlmenie (gama)",
+  "settings.nightLightHint": "Znižuje modré svetlo cez hyprsunset. Večer najlepšie funguje 2500K–3200K s nižšou gamou."
 }

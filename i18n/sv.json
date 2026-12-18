@@ -113,5 +113,10 @@
   "settings.navSystem": "Ström & System",
   "settings.groupWindowMode": "Fönsterläge",
   "settings.groupSnap": "Snap & Layouter",
-  "settings.groupBehavior": "Fokus & Genvägar"
+  "settings.groupBehavior": "Fokus & Genvägar",
+  "settings.fileChooser": "Filväljare",
+  "settings.fileChooserHint": "Välj vilken Öppna/Spara-dialog appar använder. GTK har en synlig knapp för Ny mapp.",
+  "settings.nightLight": "Nattljus",
+  "settings.nightLightGamma": "Kvällsdämpning (gamma)",
+  "settings.nightLightHint": "Minskar blått ljus via hyprsunset. 2500K–3200K med lägre gamma fungerar bäst på kvällen."
 }

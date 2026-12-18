@@ -113,5 +113,10 @@
   "settings.navSystem": "Nguồn & Hệ thống",
   "settings.groupWindowMode": "Chế độ cửa sổ",
   "settings.groupSnap": "Snap & Bố cục",
-  "settings.groupBehavior": "Tiêu điểm & Phím tắt"
+  "settings.groupBehavior": "Tiêu điểm & Phím tắt",
+  "settings.fileChooser": "Trình chọn tệp",
+  "settings.fileChooserHint": "Chọn hộp thoại Mở/Lưu mà ứng dụng sử dụng. GTK có nút Thư mục mới hiển thị rõ.",
+  "settings.nightLight": "Ánh sáng ban đêm",
+  "settings.nightLightGamma": "Làm dịu buổi tối (gamma)",
+  "settings.nightLightHint": "Giảm ánh sáng xanh qua hyprsunset. 2500K–3200K cùng gamma thấp hơn hiệu quả nhất vào buổi tối."
 }

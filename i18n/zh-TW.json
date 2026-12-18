@@ -113,5 +113,10 @@
   "settings.navSystem": "電源與系統",
   "settings.groupWindowMode": "視窗模式",
   "settings.groupSnap": "貼齊與版面",
-  "settings.groupBehavior": "焦點與快捷鍵"
+  "settings.groupBehavior": "焦點與快捷鍵",
+  "settings.fileChooser": "檔案選擇器",
+  "settings.fileChooserHint": "選擇應用程式使用的開啟/儲存對話方塊。GTK 包含可見的「新增資料夾」按鈕。",
+  "settings.nightLight": "夜間光線",
+  "settings.nightLightGamma": "夜間調暗 (Gamma)",
+  "settings.nightLightHint": "透過 hyprsunset 減少藍光。晚間搭配 2500K–3200K 與較低 Gamma 效果最佳。"
 }

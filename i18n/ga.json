@@ -113,5 +113,10 @@
   "settings.navSystem": "Cumhacht & Córas",
   "settings.groupWindowMode": "Mód fuinneoige",
   "settings.groupSnap": "Snap & Leagan amach",
-  "settings.groupBehavior": "Fócas & Aicearraí"
+  "settings.groupBehavior": "Fócas & Aicearraí",
+  "settings.fileChooser": "Roghnóir comhad",
+  "settings.fileChooserHint": "Roghnaigh cén dialóg Oscail/Sábháil a úsáideann aipeanna. Tá cnaipe sofheicthe Fillteán Nua ag GTK.",
+  "settings.nightLight": "Solas oíche",
+  "settings.nightLightGamma": "Maolú tráthnóna (gáma)",
+  "settings.nightLightHint": "Laghdaíonn sé solas gorm trí hyprsunset. Oibríonn 2500K–3200K le gáma níos ísle is fearr um thráthnóna."
 }

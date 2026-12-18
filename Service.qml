@@ -271,6 +271,7 @@ Item {
   Component.onCompleted: {
     root.loadLayouts(layoutsFile.text())
     root.applyHyprSettingsRaw(hyprSettingsFile.text())
+    if (root.configScriptPath) Util.execArgv(["python3", root.configScriptPath, "nightlight", "restore-session"])
     Quickshell.execDetached(["bash", "-c", "[ -f " + Util.shellQuote(root.statePath) + " ] || printf '{\"open\":false}\\n' > " + Util.shellQuote(root.statePath) + "; [ -f " + Util.shellQuote(root.altTabStatePath) + " ] || printf '{\"open\":false}\\n' > " + Util.shellQuote(root.altTabStatePath)])
     Qt.callLater(function() {
       stateFile.reload()

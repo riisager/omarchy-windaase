@@ -113,5 +113,10 @@
   "settings.navSystem": "Napájení a systém",
   "settings.groupWindowMode": "Režim oken",
   "settings.groupSnap": "Snap a rozvržení",
-  "settings.groupBehavior": "Zaměření a zkratky"
+  "settings.groupBehavior": "Zaměření a zkratky",
+  "settings.fileChooser": "Výběr souborů",
+  "settings.fileChooserHint": "Vyberte, jaký dialog Otevřít/Uložit budou aplikace používat. GTK obsahuje viditelné tlačítko Nová složka.",
+  "settings.nightLight": "Noční světlo",
+  "settings.nightLightGamma": "Večerní ztlumení (gama)",
+  "settings.nightLightHint": "Snižuje modré světlo přes hyprsunset. 2500K–3200K s nižší gamou funguje večer nejlépe."
 }

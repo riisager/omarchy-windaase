@@ -113,5 +113,10 @@
   "settings.navSystem": "Zasilanie i system",
   "settings.groupWindowMode": "Tryb okien",
   "settings.groupSnap": "Snap i układy",
-  "settings.groupBehavior": "Fokus i skróty"
+  "settings.groupBehavior": "Fokus i skróty",
+  "settings.fileChooser": "Okno wyboru plików",
+  "settings.fileChooserHint": "Wybierz okno Otwórz/Zapisz używane przez aplikacje. GTK zawiera widoczny przycisk Nowy folder.",
+  "settings.nightLight": "Podświetlenie nocne",
+  "settings.nightLightGamma": "Wieczorne przyciemnienie (gamma)",
+  "settings.nightLightHint": "Redukuje niebieskie światło przez hyprsunset. 2500K–3200K z niższą gammą sprawdza się najlepiej wieczorem."
 }

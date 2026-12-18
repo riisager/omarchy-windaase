@@ -113,5 +113,10 @@
   "settings.navSystem": "الطاقة والنظام",
   "settings.groupWindowMode": "وضع النوافذ",
   "settings.groupSnap": "المحاذاة والتخطيطات",
-  "settings.groupBehavior": "التركيز والاختصارات"
+  "settings.groupBehavior": "التركيز والاختصارات",
+  "settings.fileChooser": "منتقي الملفات",
+  "settings.fileChooserHint": "اختر مربع حوار فتح/حفظ الذي تستخدمه التطبيقات. يتضمن GTK زر مجلد جديد مرئيًا.",
+  "settings.nightLight": "الضوء الليلي",
+  "settings.nightLightGamma": "تعتيم مسائي (غاما)",
+  "settings.nightLightHint": "يقلل الضوء الأزرق عبر hyprsunset. 2500K–3200K مع غاما أقل هو الأفضل مساءً."
 }

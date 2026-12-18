@@ -113,5 +113,10 @@
   "settings.navSystem": "Напајање и систем",
   "settings.groupWindowMode": "Режим прозора",
   "settings.groupSnap": "Snap и распореди",
-  "settings.groupBehavior": "Фокус и пречице"
+  "settings.groupBehavior": "Фокус и пречице",
+  "settings.fileChooser": "Бирач датотека",
+  "settings.fileChooserHint": "Изаберите који дијалог Отвори/Сачувај апликације користе. GTK укључује видљиво дугме Нова фасцикла.",
+  "settings.nightLight": "Ноћно светло",
+  "settings.nightLightGamma": "Вечерње затамњење (гама)",
+  "settings.nightLightHint": "Смањује плаво светло преко hyprsunset-а. Увече најбоље делује 2500K–3200K са нижом гамом."
 }

@@ -113,5 +113,10 @@
   "settings.navSystem": "බලය සහ පද්ධතිය",
   "settings.groupWindowMode": "කවුළු ප්‍රකාරය",
   "settings.groupSnap": "Snap සහ පිරිසැලසුම්",
-  "settings.groupBehavior": "නාභිගත කිරීම සහ කෙටිමං"
+  "settings.groupBehavior": "නාභිගත කිරීම සහ කෙටිමං",
+  "settings.fileChooser": "ගොනු තෝරකය",
+  "settings.fileChooserHint": "යෙදුම් භාවිතා කරන විවෘත/සුරකින්න සංවාදය තෝරන්න. GTK හි දෘශ්‍ය නව ෆෝල්ඩර බොත්තමක් ඇත.",
+  "settings.nightLight": "රාත්‍රී ආලෝකය",
+  "settings.nightLightGamma": "සවස අඳුරු කිරීම (ගැමා)",
+  "settings.nightLightHint": "hyprsunset හරහා නිල් ආලෝකය අඩු කරයි. සවසට අඩු ගැමා සමඟ 2500K–3200K වඩාත් සුදුසුය."
 }

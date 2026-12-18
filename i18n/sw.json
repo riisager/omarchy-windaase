@@ -113,5 +113,10 @@
   "settings.navSystem": "Nishati na Mfumo",
   "settings.groupWindowMode": "Hali ya dirisha",
   "settings.groupSnap": "Snap na Miundo",
-  "settings.groupBehavior": "Umakinifu na Njia za mkato"
+  "settings.groupBehavior": "Umakinifu na Njia za mkato",
+  "settings.fileChooser": "Kichaguzi faili",
+  "settings.fileChooserHint": "Chagua kisanduku cha Fungua/Hifadhi kinachotumiwa na programu. GTK ina kitufe kinachoonekana cha Folda Mpya.",
+  "settings.nightLight": "Mwanga wa usiku",
+  "settings.nightLightGamma": "Kufifiza usiku (gamma)",
+  "settings.nightLightHint": "Hupunguza mwanga wa bluu kupitia hyprsunset. 2500K–3200K yenye gamma ya chini hufanya kazi vizuri jioni."
 }

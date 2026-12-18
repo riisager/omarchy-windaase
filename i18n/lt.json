@@ -113,5 +113,10 @@
   "settings.navSystem": "Energija ir sistema",
   "settings.groupWindowMode": "Langų režimas",
   "settings.groupSnap": "Snap ir išdėstymai",
-  "settings.groupBehavior": "Fokusas ir spartieji klavišai"
+  "settings.groupBehavior": "Fokusas ir spartieji klavišai",
+  "settings.fileChooser": "Failų parinkiklis",
+  "settings.fileChooserHint": "Pasirinkite, kokį Atidaryti/Įrašyti dialogą naudos programos. GTK turi matomą mygtuką „Naujas aplankas“.",
+  "settings.nightLight": "Naktinė šviesa",
+  "settings.nightLightGamma": "Vakarinis pritemdymas (gama)",
+  "settings.nightLightHint": "Sumažina mėlyną šviesą per hyprsunset. Vakare geriausiai tinka 2500K–3200K su mažesne gama."
 }

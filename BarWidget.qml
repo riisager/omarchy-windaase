@@ -80,6 +80,15 @@ BarWidget {
   property bool companionInstalled: false
   property bool hasLocalInstaller: false
   property bool nautilusMenuInstalled: false
+  readonly property bool nautilusAvailable: {
+    var appsRevision = DesktopEntries.applications.values.length
+    return Boolean(DesktopEntries.byId("org.gnome.Nautilus")) || root.nautilusMenuInstalled
+  }
+  property string fileChooser: "gtk"
+  property bool folioPortalAvailable: false
+  property int nightLightTemp: 6500
+  property int nightLightGamma: 100
+  property var pendingNightLight: null
   readonly property string nautilusExtMarker: "# Managed by Omarchy-windåse (riisager.windaase)"
   readonly property string companionInstallCmd: root.hasLocalInstaller
     ? "~/.config/omarchy/plugins/riisager.windaase/install.sh"
@@ -163,6 +172,27 @@ BarWidget {
     onFileChanged: reload()
     onLoaded: root.nautilusMenuInstalled = String(text() || "").indexOf(root.nautilusExtMarker) >= 0
     onLoadFailed: root.nautilusMenuInstalled = false
+  }
+
+  FileView {
+    id: portalConfigFile
+    path: (Quickshell.env("XDG_CONFIG_HOME") || (Commons.Color.home + "/.config")) + "/xdg-desktop-portal/hyprland-portals.conf"
+    watchChanges: true
+    blockLoading: true
+    printErrors: false
+    onFileChanged: reload()
+    onLoaded: root.fileChooser = TaskbarModel.parseFileChooserPortal(text())
+    onLoadFailed: root.fileChooser = "gtk"
+  }
+
+  FileView {
+    id: folioPortalFile
+    path: "/usr/share/xdg-desktop-portal/portals/folio.portal"
+    watchChanges: false
+    blockLoading: true
+    printErrors: false
+    onLoaded: root.folioPortalAvailable = String(text() || "").length > 0
+    onLoadFailed: root.folioPortalAvailable = false
   }
 
   FileView {
@@ -321,24 +351,76 @@ BarWidget {
     root.idleDimMinutes = TaskbarModel.parseIdleDimMinutes(rawJson)
   }
 
+  function invokePeerMethod(methodName) {
+    var peers = root.peerWidgets()
+    if (peers && peers.length > 0) {
+      for (var i = 0; i < peers.length; i++) {
+        if (peers[i] && typeof peers[i][methodName] === "function") {
+          peers[i][methodName]()
+        }
+      }
+    } else if (typeof root[methodName] === "function") {
+      root[methodName]()
+    }
+  }
+
   function refreshNautilusMenuState() {
     nautilusMenuFile.reload()
+  }
+
+  function refreshFileChooserState() {
+    portalConfigFile.reload()
+  }
+
+  function refreshNightLightState() {
+    if (!root.configScriptPath || nightLightProbeProc.running) return
+    nightLightProbeProc.running = true
+  }
+
+  function launchNightLightSet(temp, gamma) {
+    var tArg = temp >= 6000 ? "off" : String(temp)
+    nightLightApplyProc.command = ["python3", root.configScriptPath, "nightlight", "set", tArg, String(gamma)]
+    nightLightApplyProc.running = true
   }
 
   Process {
     id: nautilusMenuProc
     onExited: function(exitCode) {
-      var peers = root.peerWidgets()
-      if (peers && peers.length > 0) {
-        for (var i = 0; i < peers.length; i++) {
-          if (peers[i] && typeof peers[i].refreshNautilusMenuState === "function") {
-            peers[i].refreshNautilusMenuState()
-          }
-        }
-      } else {
-        root.refreshNautilusMenuState()
-      }
+      root.invokePeerMethod("refreshNautilusMenuState")
       if (exitCode === 0) popouts.markNautilusRestartNeeded()
+    }
+  }
+
+  Process {
+    id: fileChooserProc
+    onExited: function() {
+      root.invokePeerMethod("refreshFileChooserState")
+    }
+  }
+
+  Process {
+    id: nightLightProbeProc
+    command: ["python3", root.configScriptPath, "nightlight", "status"]
+    stdout: StdioCollector {
+      waitForEnd: true
+      onStreamFinished: {
+        var st = TaskbarModel.parseNightLightStatus(text)
+        root.nightLightTemp = st.temperature
+        root.nightLightGamma = st.gamma
+      }
+    }
+  }
+
+  Process {
+    id: nightLightApplyProc
+    onExited: function() {
+      if (root.pendingNightLight) {
+        var next = root.pendingNightLight
+        root.pendingNightLight = null
+        root.launchNightLightSet(next.temp, next.gamma)
+        return
+      }
+      root.invokePeerMethod("refreshNightLightState")
     }
   }
 
@@ -382,6 +464,9 @@ BarWidget {
     root.companionInstalled = String(companionLuaFile.text() || "").length > 0
     root.hasLocalInstaller = String(localInstallerFile.text() || "").length > 0
     root.nautilusMenuInstalled = String(nautilusMenuFile.text() || "").indexOf(root.nautilusExtMarker) >= 0
+    root.fileChooser = TaskbarModel.parseFileChooserPortal(portalConfigFile.text())
+    root.folioPortalAvailable = String(folioPortalFile.text() || "").length > 0
+    root.refreshNightLightState()
     syncItemModel()
     syncBrowserProfiles()
   }
@@ -726,6 +811,27 @@ BarWidget {
     nautilusMenuProc.running = true
   }
 
+  function setFileChooser(choice) {
+    if (choice !== "folio" && choice !== "gtk") return
+    if (!root.configScriptPath || fileChooserProc.running) return
+    root.fileChooser = choice
+    fileChooserProc.command = ["python3", root.configScriptPath, "file-chooser", choice]
+    fileChooserProc.running = true
+  }
+
+  function setNightLight(temp, gamma) {
+    if (!root.configScriptPath) return
+    var t = TaskbarModel.normalizeNightLightTemp(temp)
+    var g = t >= 6000 ? 100 : TaskbarModel.normalizeNightLightGamma(gamma)
+    root.nightLightTemp = t
+    root.nightLightGamma = g
+    if (nightLightApplyProc.running) {
+      root.pendingNightLight = { temp: t, gamma: g }
+      return
+    }
+    root.launchNightLightSet(t, g)
+  }
+
   function openSettings(slot) {
     root.cancelHoverPreview()
     root.pickerKey = ""
@@ -741,6 +847,8 @@ BarWidget {
     hyprSettingsFile.reload()
     localInstallerFile.reload()
     nautilusMenuFile.reload()
+    portalConfigFile.reload()
+    root.refreshNightLightState()
     root.settingsOpen = true
     if (root.bar && slot) root.bar.hideTooltip(slot)
   }

@@ -113,5 +113,10 @@
   "settings.navSystem": "전원 및 시스템",
   "settings.groupWindowMode": "창 모드",
   "settings.groupSnap": "스냅 및 레이아웃",
-  "settings.groupBehavior": "포커스 및 단축키"
+  "settings.groupBehavior": "포커스 및 단축키",
+  "settings.fileChooser": "파일 선택기",
+  "settings.fileChooserHint": "앱에서 사용할 열기/저장 대화상자를 선택합니다. GTK에는 보이는 새 폴더 버튼이 포함되어 있습니다.",
+  "settings.nightLight": "야간 조명",
+  "settings.nightLightGamma": "저녁 밝기 조절 (감마)",
+  "settings.nightLightHint": "hyprsunset으로 블루라이트를 줄입니다. 저녁에는 낮은 감마와 함께 2500K–3200K가 가장 효과적입니다."
 }

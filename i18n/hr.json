@@ -113,5 +113,10 @@
   "settings.navSystem": "Napajanje i sustav",
   "settings.groupWindowMode": "Način prozora",
   "settings.groupSnap": "Snap i rasporedi",
-  "settings.groupBehavior": "Fokus i prečaci"
+  "settings.groupBehavior": "Fokus i prečaci",
+  "settings.fileChooser": "Birač datoteka",
+  "settings.fileChooserHint": "Odaberite koji dijaloški okvir Otvori/Spremi koriste aplikacije. GTK uključuje vidljivi gumb Nova mapa.",
+  "settings.nightLight": "Noćno svjetlo",
+  "settings.nightLightGamma": "Večernje prigušenje (gama)",
+  "settings.nightLightHint": "Smanjuje plavo svjetlo putem hyprsunseta. 2500K–3200K s nižom gamom najbolje djeluje navečer."
 }

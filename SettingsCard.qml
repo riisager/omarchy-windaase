@@ -26,6 +26,11 @@ Item {
   property bool companionInstalled: true
   property string companionInstallCmd: ""
   property bool nautilusMenuInstalled: false
+  property bool nautilusAvailable: false
+  property string fileChooser: "gtk"
+  property bool folioPortalAvailable: false
+  property int nightLightTemp: 6500
+  property int nightLightGamma: 100
 
   property string activeTab: "taskbar"
   property bool copyDone: false
@@ -45,6 +50,8 @@ Item {
   signal twoLineClockToggled(bool enabled)
   signal showAppsButtonToggled(bool enabled)
   signal nautilusMenuToggled(bool enabled)
+  signal fileChooserRequested(string choice)
+  signal nightLightRequested(int temp, int gamma)
   signal restartFilesRequested()
   signal hyprOptionToggled(string key, bool enabled)
   signal activeBorderColorRequested(string colorValue)
@@ -354,6 +361,11 @@ Item {
                 companionInstalled: root.companionInstalled
                 companionInstallCmd: root.companionInstallCmd
                 nautilusMenuInstalled: root.nautilusMenuInstalled
+                nautilusAvailable: root.nautilusAvailable
+                fileChooser: root.fileChooser
+                folioPortalAvailable: root.folioPortalAvailable
+                nightLightTemp: root.nightLightTemp
+                nightLightGamma: root.nightLightGamma
                 copyDone: root.copyDone
                 nautilusRestartNeeded: root.nautilusRestartNeeded
 
@@ -364,6 +376,8 @@ Item {
                 onTwoLineClockToggled: function(enabled) { root.twoLineClockToggled(enabled) }
                 onShowAppsButtonToggled: function(enabled) { root.showAppsButtonToggled(enabled) }
                 onNautilusMenuToggled: function(enabled) { root.nautilusMenuToggled(enabled) }
+                onFileChooserRequested: function(choice) { root.fileChooserRequested(choice) }
+                onNightLightRequested: function(temp, gamma) { root.nightLightRequested(temp, gamma) }
                 onRestartFilesRequested: {
                   root.nautilusRestartNeeded = false
                   root.restartFilesRequested()

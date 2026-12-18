@@ -113,5 +113,10 @@
   "settings.navSystem": "انرژی و سیستم",
   "settings.groupWindowMode": "حالت پنجره",
   "settings.groupSnap": "Snap و چیدمان‌ها",
-  "settings.groupBehavior": "تمرکز و میان‌برها"
+  "settings.groupBehavior": "تمرکز و میان‌برها",
+  "settings.fileChooser": "انتخابگر فایل",
+  "settings.fileChooserHint": "انتخاب کنید برنامه‌ها از کدام پنجره باز کردن/ذخیره استفاده کنند. GTK دارای دکمه قابل مشاهده پوشه جدید است.",
+  "settings.nightLight": "نور شب",
+  "settings.nightLightGamma": "کم‌نور کردن عصرگاهی (گاما)",
+  "settings.nightLightHint": "نور آبی را از طریق hyprsunset کاهش می‌دهد. 2500K–3200K با گامای کمتر در عصر بهترین عملکرد را دارد."
 }

@@ -113,5 +113,10 @@
   "settings.navSystem": "צריכת חשמל ומערכת",
   "settings.groupWindowMode": "מצב חלון",
   "settings.groupSnap": "הצמדה ופריסות",
-  "settings.groupBehavior": "מיקוד וקיצורים"
+  "settings.groupBehavior": "מיקוד וקיצורים",
+  "settings.fileChooser": "בוחר קבצים",
+  "settings.fileChooserHint": "בחר באיזו תיבת דו-שיח פתיחה/שמירה אפליקציות ישתמשו. GTK כולל כפתור גלוי של תיקייה חדשה.",
+  "settings.nightLight": "תאורת לילה",
+  "settings.nightLightGamma": "עמעום ערב (גמא)",
+  "settings.nightLightHint": "מפחית אור כחול באמצעות hyprsunset. ‏2500K–3200K עם גמא נמוך יותר עובד הכי טוב בערב."
 }

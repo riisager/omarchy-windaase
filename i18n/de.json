@@ -113,5 +113,10 @@
   "settings.navSystem": "Energie & System",
   "settings.groupWindowMode": "Fenstermodus",
   "settings.groupSnap": "Snap & Layouts",
-  "settings.groupBehavior": "Fokus & Tastenkürzel"
+  "settings.groupBehavior": "Fokus & Tastenkürzel",
+  "settings.fileChooser": "Dateiauswahl",
+  "settings.fileChooserHint": "Wählen Sie, welchen Öffnen/Speichern-Dialog Apps verwenden. GTK enthält eine sichtbare Schaltfläche „Neuer Ordner“.",
+  "settings.nightLight": "Nachtlicht",
+  "settings.nightLightGamma": "Abenddimmung (Gamma)",
+  "settings.nightLightHint": "Reduziert blaues Licht über hyprsunset. 2500K–3200K mit niedrigerem Gamma wirkt abends am besten."
 }

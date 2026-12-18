@@ -4,6 +4,7 @@ import contextlib
 import fcntl
 import json
 import os
+import pwd
 import tempfile
 
 HYPR_OPTION_KEYS = (
@@ -99,3 +100,15 @@ def update_windaase_json(mutator, home_dir=None):
         mutator(data)
         atomic_write(path, json.dumps(data, indent=2) + "\n")
         return data
+
+
+def is_live_user_home(skip_env_var=None):
+    """Return True when running against the current user's real home directory."""
+    if skip_env_var and os.environ.get(skip_env_var) == "1":
+        return False
+    try:
+        pw_home = os.path.realpath(pwd.getpwuid(os.getuid()).pw_dir)
+        active_home = os.path.realpath(os.path.expanduser("~"))
+        return active_home == pw_home
+    except (KeyError, OSError):
+        return False

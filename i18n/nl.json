@@ -113,5 +113,10 @@
   "settings.navSystem": "Energie & Systeem",
   "settings.groupWindowMode": "Venstermodus",
   "settings.groupSnap": "Snap & Indelingen",
-  "settings.groupBehavior": "Focus & Sneltoetsen"
+  "settings.groupBehavior": "Focus & Sneltoetsen",
+  "settings.fileChooser": "Bestandskiezer",
+  "settings.fileChooserHint": "Kies welk Openen/Opslaan-dialoogvenster apps gebruiken. GTK bevat een zichtbare knop Nieuwe map.",
+  "settings.nightLight": "Nachtlicht",
+  "settings.nightLightGamma": "Avonddimming (gamma)",
+  "settings.nightLightHint": "Vermindert blauw licht via hyprsunset. 2500K–3200K met lagere gamma werkt 's avonds het best."
 }

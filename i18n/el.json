@@ -113,5 +113,10 @@
   "settings.navSystem": "Ενέργεια & Σύστημα",
   "settings.groupWindowMode": "Λειτουργία παραθύρων",
   "settings.groupSnap": "Snap & Διατάξεις",
-  "settings.groupBehavior": "Εστίαση & Συντομεύσεις"
+  "settings.groupBehavior": "Εστίαση & Συντομεύσεις",
+  "settings.fileChooser": "Επιλογέας αρχείων",
+  "settings.fileChooserHint": "Επιλέξτε ποιο παράθυρο διαλόγου Άνοιγμα/Αποθήκευση χρησιμοποιούν οι εφαρμογές. Το GTK περιλαμβάνει ορατό κουμπί Νέου φακέλου.",
+  "settings.nightLight": "Νυχτερινός φωτισμός",
+  "settings.nightLightGamma": "Βραδινή εξασθένιση (γάμμα)",
+  "settings.nightLightHint": "Μειώνει το μπλε φως μέσω hyprsunset. Τα 2500K–3200K με χαμηλότερο γάμμα αποδίδουν καλύτερα το βράδυ."
 }

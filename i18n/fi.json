@@ -113,5 +113,10 @@
   "settings.navSystem": "Virta ja järjestelmä",
   "settings.groupWindowMode": "Ikkunatila",
   "settings.groupSnap": "Snap ja asettelut",
-  "settings.groupBehavior": "Kohdistus ja pikanäppäimet"
+  "settings.groupBehavior": "Kohdistus ja pikanäppäimet",
+  "settings.fileChooser": "Tiedostovalitsin",
+  "settings.fileChooserHint": "Valitse, mitä Avaa/Tallenna-valintaikkunaa sovellukset käyttävät. GTK sisältää näkyvän Uusi kansio -painikkeen.",
+  "settings.nightLight": "Yövalo",
+  "settings.nightLightGamma": "Illan himmennys (gamma)",
+  "settings.nightLightHint": "Vähentää sinistä valoa hyprsunsetin avulla. 2500K–3200K matalammalla gammalla toimii parhaiten illalla."
 }

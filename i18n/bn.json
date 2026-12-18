@@ -113,5 +113,10 @@
   "settings.navSystem": "পাওয়ার ও সিস্টেম",
   "settings.groupWindowMode": "উইন্ডো মোড",
   "settings.groupSnap": "স্ন্যাপ ও লেআউট",
-  "settings.groupBehavior": "ফোকাস ও শর্টকাট"
+  "settings.groupBehavior": "ফোকাস ও শর্টকাট",
+  "settings.fileChooser": "ফাইল নির্বাচনকারী",
+  "settings.fileChooserHint": "অ্যাপগুলি কোন খোলা/সংরক্ষণ ডায়ালগ ব্যবহার করবে তা নির্বাচন করুন। GTK-তে একটি দৃশ্যমান নতুন ফোল্ডার বোতাম রয়েছে।",
+  "settings.nightLight": "নাইট লাইট",
+  "settings.nightLightGamma": "সন্ধ্যার ডিমিং (গামা)",
+  "settings.nightLightHint": "hyprsunset-এর মাধ্যমে নীল আলো কমায়। সন্ধ্যায় কম গামাসহ 2500K–3200K সবচেয়ে ভালো কাজ করে।"
 }

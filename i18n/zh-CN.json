@@ -113,5 +113,10 @@
   "settings.navSystem": "电源与系统",
   "settings.groupWindowMode": "窗口模式",
   "settings.groupSnap": "贴靠与布局",
-  "settings.groupBehavior": "焦点与快捷键"
+  "settings.groupBehavior": "焦点与快捷键",
+  "settings.fileChooser": "文件选择器",
+  "settings.fileChooserHint": "选择应用使用的打开/保存对话框。GTK 包含可见的“新建文件夹”按钮。",
+  "settings.nightLight": "夜间模式",
+  "settings.nightLightGamma": "夜间调暗 (伽马)",
+  "settings.nightLightHint": "通过 hyprsunset 减少蓝光。晚间使用 2500K–3200K 配合较低伽马值效果最佳。"
 }

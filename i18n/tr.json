@@ -113,5 +113,10 @@
   "settings.navSystem": "Güç ve Sistem",
   "settings.groupWindowMode": "Pencere modu",
   "settings.groupSnap": "Snap ve Düzenler",
-  "settings.groupBehavior": "Odak ve Kısayollar"
+  "settings.groupBehavior": "Odak ve Kısayollar",
+  "settings.fileChooser": "Dosya seçici",
+  "settings.fileChooserHint": "Uygulamaların hangi Aç/Kaydet penceresini kullanacağını seçin. GTK görünür bir Yeni Klasör düğmesi içerir.",
+  "settings.nightLight": "Gece ışığı",
+  "settings.nightLightGamma": "Akşam karartma (gama)",
+  "settings.nightLightHint": "hyprsunset ile mavi ışığı azaltır. Akşamları düşük gama ile 2500K–3200K en iyi sonucu verir."
 }

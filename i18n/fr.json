@@ -113,5 +113,10 @@
   "settings.navSystem": "Alimentation et système",
   "settings.groupWindowMode": "Mode fenêtre",
   "settings.groupSnap": "Snap et dispositions",
-  "settings.groupBehavior": "Focus et raccourcis"
+  "settings.groupBehavior": "Focus et raccourcis",
+  "settings.fileChooser": "Sélecteur de fichiers",
+  "settings.fileChooserHint": "Choisissez la boîte de dialogue Ouvrir/Enregistrer utilisée par les applications. GTK inclut un bouton Nouveau dossier visible.",
+  "settings.nightLight": "Éclairage nocturne",
+  "settings.nightLightGamma": "Atténuation nocturne (gamma)",
+  "settings.nightLightHint": "Réduit la lumière bleue via hyprsunset. 2500K–3200K avec un gamma plus bas est idéal le soir."
 }

@@ -113,5 +113,10 @@
   "settings.navSystem": "พลังงานและระบบ",
   "settings.groupWindowMode": "โหมดหน้าต่าง",
   "settings.groupSnap": "Snap และเลย์เอาต์",
-  "settings.groupBehavior": "โฟกัสและทางลัด"
+  "settings.groupBehavior": "โฟกัสและทางลัด",
+  "settings.fileChooser": "ตัวเลือกไฟล์",
+  "settings.fileChooserHint": "เลือกกล่องโต้ตอบเปิด/บันทึกที่แอปใช้ GTK มีปุ่มโฟลเดอร์ใหม่ที่มองเห็นได้",
+  "settings.nightLight": "แสงกลางคืน",
+  "settings.nightLightGamma": "ลดแสงตอนเย็น (แกมมา)",
+  "settings.nightLightHint": "ลดแสงสีฟ้าผ่าน hyprsunset ช่วงเย็นค่า 2500K–3200K ร่วมกับแกมมาต่ำได้ผลดีที่สุด"
 }

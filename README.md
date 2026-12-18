@@ -87,8 +87,8 @@ Right-click the **3×3 Apps button**, right-click any taskbar icon → *Windåse
 
 - **Taskbar:** Bar height presets (`26` / `34` / `40` / `46 px`) + `26–56 px` slider, icon size (`Auto` or manual px), position (`Bottom` / `Top`), **Show windows** filter (`All` / `Workspace` / `Display`), two-line clock toggle, Apps button toggle.
 - **Windows & Snap:** Live companion status detection (with one-click copy of `~/.config/omarchy/plugins/riisager.windaase/install.sh` when running shell-only from Marketplace) plus grouped toggles for **Window mode** (*Floating windows only* / `Super + L` lock), **Snap & Layouts** (*Snap Layouts*, *Snap Assist*, *Snap Resize*, *Aero Snap*, *Ultrawide 25/50/25*), and **Focus & Shortcuts** (*Windows Alt+Tab*, *Hover-scroll*, *Soft-maximize*, *Auto-raise*, *Windows shortcuts*).
-- **Appearance:** Active window border color picker (**Theme**, **Off**, preset swatches, or custom hex `#RRGGBB`).
-- **Power & System:** Launch **Display setup...**, configure **Dim screen when idle** (`0–30 min`, `idle_dim_minutes`) using Wayland's `IdleMonitor` (`respectInhibitors`, Stay Awake aware) to dim laptop backlights before screensaver, and toggle opt-in **Files (Nautilus)** Windows right-click actions (`nautilus/windaase_context_menu.py`).
+- **Appearance:** Active window border color picker (**Theme**, **Off**, preset swatches, solid or multi-color gradient with custom hex `#RRGGBB`) and **Night light** (`1800K–6500K` color temperature + evening gamma via `hyprsunset`).
+- **Power & System:** Launch **Display setup...** (persists to both `monitors.lua` and Omarchy's native `omarchy-hyprland-monitor-persist`), configure **Dim screen when idle** (`0–30 min`, `idle_dim_minutes`) using Wayland's `IdleMonitor` (`respectInhibitors`, Stay Awake aware) to dim laptop backlights before screensaver, switch the system **File chooser** between **Folio** and **GTK** (`xdg-desktop-portal`), and toggle opt-in **Files (Nautilus)** Windows right-click actions (`nautilus/windaase_context_menu.py`, auto-shown when Nautilus is installed).
 
 ![Omarchy-windåse graphical settings popup](docs/screenshots/settings.png)
 

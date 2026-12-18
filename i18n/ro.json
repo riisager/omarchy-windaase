@@ -113,5 +113,10 @@
   "settings.navSystem": "Alimentare și sistem",
   "settings.groupWindowMode": "Mod ferestre",
   "settings.groupSnap": "Snap și aspecte",
-  "settings.groupBehavior": "Focalizare și scurtături"
+  "settings.groupBehavior": "Focalizare și scurtături",
+  "settings.fileChooser": "Selector de fișiere",
+  "settings.fileChooserHint": "Alegeți ce fereastră Deschide/Salvează folosesc aplicațiile. GTK include un buton vizibil Dosar nou.",
+  "settings.nightLight": "Lumină de noapte",
+  "settings.nightLightGamma": "Întunecare de seară (gamma)",
+  "settings.nightLightHint": "Reduce lumina albastră prin hyprsunset. 2500K–3200K cu gamma mai mică funcționează cel mai bine seara."
 }

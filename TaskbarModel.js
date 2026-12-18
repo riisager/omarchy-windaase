@@ -725,6 +725,69 @@ function resolveSelectedWindowIndex(windows, selectedAddr, fallbackIndex) {
   return Math.max(0, Math.min(windows.length - 1, idx))
 }
 
+function parseFileChooserPortal(rawConf) {
+  if (!rawConf) return "gtk"
+  var lines = String(rawConf).split(/\r?\n/)
+  var section = ""
+  for (var i = 0; i < lines.length; i++) {
+    var trimmed = lines[i].trim()
+    if (!trimmed || trimmed.charAt(0) === "#" || trimmed.charAt(0) === ";") continue
+    if (trimmed.charAt(0) === "[" && trimmed.charAt(trimmed.length - 1) === "]") {
+      section = trimmed.slice(1, -1).trim().toLowerCase()
+      continue
+    }
+    if (section !== "preferred") continue
+    var eqIdx = trimmed.indexOf("=")
+    if (eqIdx <= 0) continue
+    var key = trimmed.slice(0, eqIdx).trim()
+    if (key !== "org.freedesktop.impl.portal.FileChooser") continue
+    var tokens = trimmed.slice(eqIdx + 1).split(";")
+    for (var j = 0; j < tokens.length; j++) {
+      var first = tokens[j].trim().toLowerCase()
+      if (!first) continue
+      return (first === "folio" || first === "gtk") ? first : "custom"
+    }
+    return "gtk"
+  }
+  return "gtk"
+}
+
+function normalizeNightLightTemp(raw) {
+  if (raw === null || raw === undefined || typeof raw === "boolean") return 6500
+  if (typeof raw === "string") {
+    var trimmed = raw.trim().toLowerCase()
+    if (!trimmed || trimmed === "off") return 6500
+  }
+  var n = Math.round(Number(raw))
+  if (!isFinite(n) || n <= 0 || n >= 6000) return 6500
+  return Math.max(1800, Math.min(5900, n))
+}
+
+function normalizeNightLightGamma(raw) {
+  if (raw === null || raw === undefined || typeof raw === "boolean" || raw === "") return 100
+  var n = Math.round(Number(raw))
+  if (!isFinite(n)) return 100
+  return Math.max(50, Math.min(100, n))
+}
+
+function parseNightLightStatus(rawJson) {
+  var fallback = { enabled: false, temperature: 6500, gamma: 100 }
+  try {
+    var parsed = JSON.parse(String(rawJson || ""))
+    if (!parsed || typeof parsed !== "object") return fallback
+    var temp = normalizeNightLightTemp(parsed.temperature)
+    var enabled = typeof parsed.enabled === "boolean" ? (parsed.enabled && temp < 6000) : (temp < 6000)
+    if (!enabled) return fallback
+    return {
+      enabled: true,
+      temperature: temp,
+      gamma: normalizeNightLightGamma(parsed.gamma)
+    }
+  } catch (e) {
+    return fallback
+  }
+}
+
 if (typeof module !== "undefined") {
   var _core = {
     MINIMIZED_WORKSPACE: MINIMIZED_WORKSPACE,
@@ -767,7 +830,11 @@ if (typeof module !== "undefined") {
     resolveIconSource: resolveIconSource,
     resolveSelectedWindowIndex: resolveSelectedWindowIndex,
     resolveScreenName: resolveScreenName,
-    findMonitorByName: findMonitorByName
+    findMonitorByName: findMonitorByName,
+    parseFileChooserPortal: parseFileChooserPortal,
+    normalizeNightLightTemp: normalizeNightLightTemp,
+    normalizeNightLightGamma: normalizeNightLightGamma,
+    parseNightLightStatus: parseNightLightStatus
   }
   if (typeof require === "function") {
     module.exports = Object.assign(

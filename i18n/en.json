@@ -113,5 +113,10 @@
   "settings.navSystem": "Power & System",
   "settings.groupWindowMode": "Window mode",
   "settings.groupSnap": "Snap & Layouts",
-  "settings.groupBehavior": "Focus & Shortcuts"
+  "settings.groupBehavior": "Focus & Shortcuts",
+  "settings.fileChooser": "File chooser",
+  "settings.fileChooserHint": "Choose which Open/Save dialog apps use. GTK includes a visible New Folder button.",
+  "settings.nightLight": "Night light",
+  "settings.nightLightGamma": "Evening dimming (gamma)",
+  "settings.nightLightHint": "Reduces blue light via hyprsunset. 2500K–3200K with lower gamma works best in the evening."
 }
