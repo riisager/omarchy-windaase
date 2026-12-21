@@ -1,66 +1,120 @@
 """Portal FileChooser configuration helper (Folio vs. GTK) for Omarchy-windåse."""
 
 import os
+import re
 import subprocess
 import sys
 
 from .common import atomic_write, config_lock, is_live_user_home
 
 _FILE_CHOOSER_KEY = "org.freedesktop.impl.portal.FileChooser"
+_SAFE_DESKTOP_RE = re.compile(r"^[a-z0-9._-]+$")
+
+
+def _xdg_home(home_dir, override, env_name, fallback_rel):
+    if override:
+        return os.path.abspath(os.path.expanduser(override))
+    if home_dir is None:
+        val = os.environ.get(env_name, "")
+        if val and os.path.isabs(val):
+            return os.path.abspath(val)
+    home = os.path.abspath(os.path.expanduser(home_dir or "~"))
+    return os.path.join(home, fallback_rel)
+
+
+def _xdg_config_home(home_dir=None, config_home=None):
+    return _xdg_home(home_dir, config_home, "XDG_CONFIG_HOME", ".config")
+
+
+def _xdg_data_home(home_dir=None, data_home=None):
+    return _xdg_home(home_dir, data_home, "XDG_DATA_HOME", os.path.join(".local", "share"))
 
 
 def portal_config_path(home_dir=None, config_home=None):
     """Return path to hyprland-portals.conf for the active or target user config."""
-    if config_home:
-        base = os.path.abspath(os.path.expanduser(config_home))
-    elif home_dir is None and os.environ.get("XDG_CONFIG_HOME"):
-        base = os.path.abspath(os.path.expanduser(os.environ["XDG_CONFIG_HOME"]))
-    else:
-        home = os.path.abspath(os.path.expanduser(home_dir or "~"))
-        base = os.path.join(home, ".config")
-    return os.path.join(base, "xdg-desktop-portal", "hyprland-portals.conf")
+    return os.path.join(
+        _xdg_config_home(home_dir=home_dir, config_home=config_home),
+        "xdg-desktop-portal",
+        "hyprland-portals.conf",
+    )
 
 
-def _split_search_dirs(dirs_arg, env_name, default_dirs):
+def _split_xdg_dirs(dirs_arg, env_name, default_dirs):
     if dirs_arg is not None:
         return [os.path.abspath(os.path.expanduser(d)) for d in dirs_arg if d]
-    if env_name in os.environ:
-        return [os.path.abspath(os.path.expanduser(d)) for d in os.environ[env_name].split(":") if d]
-    return list(default_dirs)
+    raw = os.environ.get(env_name, "")
+    dirs = [os.path.abspath(d) for d in raw.split(":") if d and os.path.isabs(d)]
+    return dirs if dirs else list(default_dirs)
 
 
-def effective_portal_candidates(home_dir=None, config_home=None, config_dirs=None, data_dirs=None):
-    """Yield portals.conf candidate paths in xdg-desktop-portal precedence order."""
-    dest = portal_config_path(home_dir=home_dir, config_home=config_home)
-    user_dir = os.path.dirname(dest)
+def _resolve_desktops(desktops=None):
+    if desktops is not None:
+        raw_items = list(desktops)
+    else:
+        raw_items = os.environ.get("XDG_CURRENT_DESKTOP", "").split(":")
+    out = []
+    seen = set()
+    for item in raw_items:
+        token = str(item or "").strip().lower()
+        if token and token not in seen and _SAFE_DESKTOP_RE.fullmatch(token):
+            seen.add(token)
+            out.append(token)
+    return out if out else ["hyprland"]
+
+
+def effective_portal_candidates(
+    home_dir=None,
+    config_home=None,
+    data_home=None,
+    config_dirs=None,
+    data_dirs=None,
+    sysconf_dir="/etc",
+    sysdata_dir="/usr/share",
+    desktops=None,
+):
+    """Yield portals.conf candidate paths following portals.conf(5) precedence."""
+    base_dirs = [_xdg_config_home(home_dir=home_dir, config_home=config_home)]
+    base_dirs.extend(_split_xdg_dirs(config_dirs, "XDG_CONFIG_DIRS", ["/etc/xdg"]))
+    if sysconf_dir:
+        base_dirs.append(os.path.abspath(os.path.expanduser(sysconf_dir)))
+    base_dirs.append(_xdg_data_home(home_dir=home_dir, data_home=data_home))
+    base_dirs.extend(_split_xdg_dirs(data_dirs, "XDG_DATA_DIRS", ["/usr/local/share", "/usr/share"]))
+    if sysdata_dir:
+        base_dirs.append(os.path.abspath(os.path.expanduser(sysdata_dir)))
+
+    desktop_names = _resolve_desktops(desktops)
+    filenames = [f"{name}-portals.conf" for name in desktop_names] + ["portals.conf"]
     seen = set()
 
-    def _add_pair(portal_dir):
-        for fname in ("hyprland-portals.conf", "portals.conf"):
+    for base in base_dirs:
+        portal_dir = os.path.join(base, "xdg-desktop-portal")
+        for fname in filenames:
             cand = os.path.join(portal_dir, fname)
             if cand not in seen:
                 seen.add(cand)
                 yield cand
 
-    yield from _add_pair(user_dir)
 
-    for d in _split_search_dirs(config_dirs, "XDG_CONFIG_DIRS", ["/etc/xdg"]):
-        yield from _add_pair(os.path.join(d, "xdg-desktop-portal"))
-
-    if config_dirs is None and "XDG_CONFIG_DIRS" not in os.environ:
-        yield from _add_pair("/etc/xdg-desktop-portal")
-
-    for d in _split_search_dirs(data_dirs, "XDG_DATA_DIRS", ["/usr/local/share", "/usr/share"]):
-        yield from _add_pair(os.path.join(d, "xdg-desktop-portal"))
-
-
-def read_effective_portal_config(home_dir=None, config_home=None, config_dirs=None, data_dirs=None):
+def read_effective_portal_config(
+    home_dir=None,
+    config_home=None,
+    data_home=None,
+    config_dirs=None,
+    data_dirs=None,
+    sysconf_dir="/etc",
+    sysdata_dir="/usr/share",
+    desktops=None,
+):
     """Return contents of the first existing effective portals.conf file, or ''."""
     for cand in effective_portal_candidates(
         home_dir=home_dir,
         config_home=config_home,
+        data_home=data_home,
         config_dirs=config_dirs,
         data_dirs=data_dirs,
+        sysconf_dir=sysconf_dir,
+        sysdata_dir=sysdata_dir,
+        desktops=desktops,
     ):
         if os.path.isfile(cand):
             try:

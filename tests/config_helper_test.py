@@ -16,6 +16,8 @@ REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 SCRIPT_PATH = os.path.join(REPO_ROOT, "windaase-config.py")
 INSTALL_SH = os.path.join(REPO_ROOT, "install.sh")
 UNINSTALL_SH = os.path.join(REPO_ROOT, "uninstall.sh")
+if REPO_ROOT not in sys.path:
+    sys.path.insert(0, REPO_ROOT)
 
 
 class ConfigHelperTests(unittest.TestCase):
@@ -1904,10 +1906,92 @@ class ConfigHelperTests(unittest.TestCase):
             self.assertEqual(self.read_text(victim), '{"keep":true}\n')
 
     def test_file_chooser_portal_config_lifecycle_and_safety(self):
+        from configlib import portal_cfg
+
+        # Direct tests for full portals.conf(5) precedence and multi-desktop resolution
+        fake_cfg_home = os.path.join(self.home, "cfg-home")
+        fake_cfg_dir = os.path.join(self.home, "cfg-dir")
+        fake_etc = os.path.join(self.home, "fake-etc")
+        fake_data_home = os.path.join(self.home, "data-home")
+        fake_data_dir = os.path.join(self.home, "data-dir")
+        fake_share = os.path.join(self.home, "fake-share")
+
+        cands = list(
+            portal_cfg.effective_portal_candidates(
+                config_home=fake_cfg_home,
+                config_dirs=[fake_cfg_dir],
+                sysconf_dir=fake_etc,
+                data_home=fake_data_home,
+                data_dirs=[fake_data_dir],
+                sysdata_dir=fake_share,
+                desktops=["Budgie", "GNOME"],
+            )
+        )
+        expected_bases = [fake_cfg_home, fake_cfg_dir, fake_etc, fake_data_home, fake_data_dir, fake_share]
+        expected_cands = [
+            os.path.join(base, "xdg-desktop-portal", fname)
+            for base in expected_bases
+            for fname in ("budgie-portals.conf", "gnome-portals.conf", "portals.conf")
+        ]
+        self.assertEqual(cands, expected_cands)
+
+        # sysconf_dir (/etc) wins over XDG_DATA_HOME even when XDG_CONFIG_DIRS is explicitly set
+        def _write_conf(base, fname, text):
+            p = os.path.join(base, "xdg-desktop-portal", fname)
+            os.makedirs(os.path.dirname(p), exist_ok=True)
+            with open(p, "w", encoding="utf-8") as handle:
+                handle.write(text)
+            return p
+
+        _write_conf(fake_share, "hyprland-portals.conf", "[preferred]\ndefault=share\n")
+        _write_conf(fake_data_dir, "hyprland-portals.conf", "[preferred]\ndefault=datadir\n")
+        data_home_conf = _write_conf(fake_data_home, "hyprland-portals.conf", "[preferred]\ndefault=datahome\n")
+        etc_conf = _write_conf(fake_etc, "hyprland-portals.conf", "[preferred]\ndefault=sysconf\n")
+
+        self.assertEqual(
+            portal_cfg.read_effective_portal_config(
+                config_home=fake_cfg_home,
+                config_dirs=[fake_cfg_dir],
+                sysconf_dir=fake_etc,
+                data_home=fake_data_home,
+                data_dirs=[fake_data_dir],
+                sysdata_dir=fake_share,
+                desktops=["hyprland"],
+            ),
+            "[preferred]\ndefault=sysconf\n",
+        )
+        os.unlink(etc_conf)
+
+        # XDG_DATA_HOME wins over XDG_DATA_DIRS and sysdata_dir (/usr/share)
+        self.assertEqual(
+            portal_cfg.read_effective_portal_config(
+                config_home=fake_cfg_home,
+                config_dirs=[fake_cfg_dir],
+                sysconf_dir=fake_etc,
+                data_home=fake_data_home,
+                data_dirs=[fake_data_dir],
+                sysdata_dir=fake_share,
+                desktops=["hyprland"],
+            ),
+            "[preferred]\ndefault=datahome\n",
+        )
+        os.unlink(data_home_conf)
+
+        # Empty input must NOT fabricate default= or Secret=
+        minimal = portal_cfg.set_file_chooser_content("", "gtk")
+        self.assertEqual(minimal, "[preferred]\norg.freedesktop.impl.portal.FileChooser=gtk\n")
+        self.assertNotIn("default=", minimal)
+        self.assertNotIn("Secret=", minimal)
+
+        # Subprocess CLI tests
+        data_home = os.path.join(self.home, "xdg-data-home")
+        cfg_dirs = os.path.join(self.home, "xdg-cfg-dirs")
         env = self.env.copy()
         env.pop("XDG_CONFIG_HOME", None)
-        env["XDG_CONFIG_DIRS"] = ""
-        env["XDG_DATA_DIRS"] = ""
+        env["XDG_DATA_HOME"] = data_home
+        env["XDG_CONFIG_DIRS"] = cfg_dirs
+        env["XDG_DATA_DIRS"] = os.path.join(self.home, "xdg-data-dirs")
+        env["XDG_CURRENT_DESKTOP"] = "Hyprland"
         env["WINDASE_SKIP_PORTAL_RESTART"] = "1"
 
         def run_fc(*args, custom_env=None):
@@ -1919,50 +2003,42 @@ class ConfigHelperTests(unittest.TestCase):
                 check=False,
             )
 
-        # Missing config everywhere defaults to gtk
-        res_st = run_fc("status")
-        self.assertEqual(res_st.returncode, 0, res_st.stderr)
-        self.assertEqual(res_st.stdout.strip(), "gtk")
-
-        # Creating hyprland-portals.conf when no system config exists must NOT fabricate default= or Secret=
         portal_conf = os.path.join(self.home, ".config", "xdg-desktop-portal", "hyprland-portals.conf")
-        res_gtk = run_fc("gtk")
-        self.assertEqual(res_gtk.returncode, 0, res_gtk.stderr)
-        created_text = self.read_text(portal_conf)
-        self.assertEqual(created_text, "[preferred]\norg.freedesktop.impl.portal.FileChooser=gtk\n")
-        self.assertNotIn("default=", created_text)
-        self.assertNotIn("Secret=", created_text)
-        self.assertEqual(run_fc("status").stdout.strip(), "gtk")
 
-        # Removing user override and simulating system XDG_DATA_DIRS portals.conf preserves non-FileChooser entries
-        os.unlink(portal_conf)
-        sys_data = os.path.join(self.home, "sys-share")
-        sys_portal = os.path.join(sys_data, "xdg-desktop-portal", "hyprland-portals.conf")
-        os.makedirs(os.path.dirname(sys_portal), exist_ok=True)
-        with open(sys_portal, "w", encoding="utf-8") as handle:
-            handle.write(
-                "[preferred]\n"
-                "default=hyprland;kde\n"
-                "org.freedesktop.impl.portal.Secret=kwallet\n"
-            )
-        env_sys = env.copy()
-        env_sys["XDG_DATA_DIRS"] = sys_data
-        self.assertEqual(run_fc("status", custom_env=env_sys).stdout.strip(), "gtk")
-        res_folio = run_fc("folio", "--no-restart", custom_env=env_sys)
+        # XDG_DATA_HOME config is preserved on first write (beating XDG_DATA_DIRS and /usr/share)
+        _write_conf(
+            data_home,
+            "hyprland-portals.conf",
+            "[preferred]\ndefault=hyprland;kde\norg.freedesktop.impl.portal.Secret=kwallet\n",
+        )
+        self.assertEqual(run_fc("status").stdout.strip(), "gtk")
+        res_folio = run_fc("folio", "--no-restart")
         self.assertEqual(res_folio.returncode, 0, res_folio.stderr)
         inherited_text = self.read_text(portal_conf)
         self.assertIn("default=hyprland;kde\n", inherited_text)
         self.assertIn("org.freedesktop.impl.portal.Secret=kwallet\n", inherited_text)
         self.assertIn("org.freedesktop.impl.portal.FileChooser=folio;gtk\n", inherited_text)
-        self.assertEqual(run_fc("status", custom_env=env_sys).stdout.strip(), "folio")
+        self.assertEqual(run_fc("status").stdout.strip(), "folio")
 
-        # User portals.conf takes precedence over XDG_DATA_DIRS when hyprland-portals.conf is absent
+        # XDG_CONFIG_DIRS beats XDG_DATA_HOME on first write
+        os.unlink(portal_conf)
+        _write_conf(
+            cfg_dirs,
+            "hyprland-portals.conf",
+            "[preferred]\ndefault=hyprland;gtk\norg.freedesktop.impl.portal.Secret=oo7\n",
+        )
+        self.assertEqual(run_fc("gtk").returncode, 0)
+        cfg_dirs_text = self.read_text(portal_conf)
+        self.assertIn("org.freedesktop.impl.portal.Secret=oo7\n", cfg_dirs_text)
+        self.assertIn("org.freedesktop.impl.portal.FileChooser=gtk\n", cfg_dirs_text)
+
+        # User portals.conf beats XDG_CONFIG_DIRS when hyprland-portals.conf is absent
         os.unlink(portal_conf)
         user_generic_portal = os.path.join(self.home, ".config", "xdg-desktop-portal", "portals.conf")
         with open(user_generic_portal, "w", encoding="utf-8") as handle:
             handle.write("[preferred]\ndefault=wlr;gtk\norg.freedesktop.impl.portal.FileChooser=folio;gtk\n")
-        self.assertEqual(run_fc("status", custom_env=env_sys).stdout.strip(), "folio")
-        self.assertEqual(run_fc("gtk", custom_env=env_sys).returncode, 0)
+        self.assertEqual(run_fc("status").stdout.strip(), "folio")
+        self.assertEqual(run_fc("gtk").returncode, 0)
         self.assertIn("default=wlr;gtk\n", self.read_text(portal_conf))
         self.assertIn("org.freedesktop.impl.portal.FileChooser=gtk\n", self.read_text(portal_conf))
         os.unlink(user_generic_portal)
